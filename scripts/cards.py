@@ -5,8 +5,10 @@ from xml.sax.saxutils import escape as _e
 from PIL import Image, ImageDraw, ImageFont
 
 U = "am1938213"
+ROLE = "Full stack developer who builds cinematic portfolio sites"
+LOCATION = "Bengaluru, India"
 PINNED = ["mari-birthday", "National-training-programme-V2", "Eid-al-Adha-V1", "National-training-programme-V1"]
-SOCIALS = {"instagram": "", "linkedin": "", "email": ""}
+SOCIALS = {"instagram": "https://instagram.com/neev_builds", "linkedin": "https://linkedin.com/in/neevbuilds", "email": "hello@neevbuilds.com"}
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
 CACHE = Path(__file__).resolve().parent / ".cache"
@@ -31,9 +33,9 @@ DEV = {
     "Dockerfile": ("docker/docker-original", "Do"), "Jupyter Notebook": ("jupyter/jupyter-original", "Jp"),
     "PowerShell": ("powershell/powershell-original", "PS"),
 }
-DEMO = ["JavaScript", "TypeScript", "React", "Next.js", "Node.js", "Python", "PHP", "Three.js", "Vite", "Tailwind", "Postgres", "Docker", "Figma", "Git", "Vercel", "HTML"]
-DEMO_SLUG = {"React": "react/react-original", "Next.js": "nextjs/nextjs-original", "Node.js": "nodejs/nodejs-original", "Three.js": "threejs/threejs-original", "Vite": "vitejs/vitejs-original", "Tailwind": "tailwindcss/tailwindcss-original", "Postgres": "postgresql/postgresql-original", "Figma": "figma/figma-original", "Git": "git/git-original", "Vercel": "vercel/vercel-original"}
-DEMO_FB = {"React": "Re", "Next.js": "Nx", "Node.js": "No", "Three.js": "3j", "Vite": "Vi", "Tailwind": "Tw", "Postgres": "Pg", "Figma": "Fi", "Git": "Gi", "Vercel": "Vc"}
+DEMO = ["JavaScript", "TypeScript", "React", "Next.js", "Node.js", "Python", "GSAP", "Three.js", "Vite", "Tailwind", "Postgres", "Docker", "Figma", "Git", "Vercel", "HTML"]
+DEMO_SLUG = {"React": "react/react-original", "Next.js": "nextjs/nextjs-original", "Node.js": "nodejs/nodejs-original", "GSAP": "greensock/greensock-original", "Three.js": "threejs/threejs-original", "Vite": "vitejs/vitejs-original", "Tailwind": "tailwindcss/tailwindcss-original", "Postgres": "postgresql/postgresql-original", "Figma": "figma/figma-original", "Git": "git/git-original", "Vercel": "vercel/vercel-original"}
+DEMO_FB = {"React": "Re", "Next.js": "Nx", "Node.js": "No", "GSAP": "GS", "Three.js": "3j", "Vite": "Vi", "Tailwind": "Tw", "Postgres": "Pg", "Figma": "Fi", "Git": "Gi", "Vercel": "Vc"}
 
 
 def esc(s):
@@ -157,6 +159,10 @@ def get_data():
         except Exception:
             return 0
     prs, issues = cnt("pr"), cnt("issue")
+    try:
+        commits_total = api(API + "/search/commits?q=author:%s&per_page=1" % U).get("total_count", 0)
+    except Exception:
+        commits_total = 0
     contrib = json.loads(fetch(CA + "/" + U + "?y=last").decode("utf-8"))
     avatar = fetch(u["avatar_url"] + ("&" if "?" in u["avatar_url"] else "?") + "s=160")
     commits = []
@@ -174,7 +180,7 @@ def get_data():
                     break
             except Exception:
                 continue
-    return {"user": u, "repos": repos, "commits": commits[:6], "prs": prs, "issues": issues, "contrib": contrib, "avatar": avatar}
+    return {"user": u, "repos": repos, "commits": commits[:6], "commits_total": commits_total, "prs": prs, "issues": issues, "contrib": contrib, "avatar": avatar}
 
 
 def rel_date(iso):
@@ -245,8 +251,8 @@ def build_hero(d):
     u, avatar = d["user"], d["avatar"]
     W, H = 900, 380
     name = (u.get("name") or u.get("login") or U).upper()
-    role = (u.get("bio") or "Developer on GitHub").strip()
-    loc = (u.get("location") or "").strip()
+    role = ROLE
+    loc = LOCATION
     rnd = random.Random(1337)
     out = [svg_open(W, H, name + " \u2014 portrait and name made of squares"), style(), panel(W, H)]
     out.append('<defs><radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff2a33" stop-opacity=".22"/><stop offset="1" stop-color="#ff2a33" stop-opacity="0"/></radialGradient></defs>')
@@ -376,29 +382,12 @@ def devicon(slug, prefix):
 
 
 def stack_tiles(repos):
-    counts = {}
-    for r in repos:
-        if r.get("language"):
-            counts[r["language"]] = counts.get(r["language"], 0) + 1
-    langs = sorted(counts, key=lambda k: -counts[k])
     tiles = []
-    if langs:
-        for ln in langs:
-            dv = DEV.get(ln)
-            tiles.append({"n": ln, "s": dv[0] if dv else "", "fb": dv[1] if dv else ln[:2].upper(), "inv": False})
-        for nm in DEMO:
-            if len(tiles) >= 16:
-                break
-            if any(t["n"].lower() == nm.lower() for t in tiles):
-                continue
-            dv = DEV.get(nm)
-            slug = dv[0] if dv else DEMO_SLUG.get(nm, "")
-            fb = dv[1] if dv else DEMO_FB.get(nm, nm[:2].upper())
-            tiles.append({"n": nm, "s": slug, "fb": fb, "inv": nm == "Next.js"})
-    if not tiles:
-        for nm in DEMO:
-            dv = DEV.get(nm)
-            tiles.append({"n": nm, "s": dv[0] if dv else DEMO_SLUG.get(nm, ""), "fb": dv[1] if dv else DEMO_FB.get(nm, nm[:2].upper()), "inv": nm == "Next.js"})
+    for nm in DEMO:
+        dv = DEV.get(nm)
+        slug = dv[0] if dv else DEMO_SLUG.get(nm, "")
+        fb = dv[1] if dv else DEMO_FB.get(nm, nm[:2].upper())
+        tiles.append({"n": nm, "s": slug, "fb": fb, "inv": nm == "Next.js"})
     return tiles[:16]
 
 
@@ -409,7 +398,7 @@ def build_stack(d):
     top0, th = 78, 92
     H = top0 + rows * th + (rows - 1) * 12 + 26
     out = [svg_open(W, H, "stack"), style(), panel(W, H)]
-    out.append(sec_head(30, 42, "stack", "ls ~/stack | wc -l"))
+    out.append(sec_head(30, 42, "stack", "ls ~/stack | wc -l 16"))
     tw = (W - 60 - 7 * 12) / 8.0
     for i, t in enumerate(tiles):
         col, row = i % 8, i // 8

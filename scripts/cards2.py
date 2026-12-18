@@ -1,13 +1,11 @@
 from cards import *
-
-
 def lang_data(repos):
     counts = {}
     for r in repos:
         if r.get("language"):
             counts[r["language"]] = counts.get(r["language"], 0) + 1
     langs = sorted(counts, key=lambda k: -counts[k])
-    colors = ["#ff2a33", "#a81a22", "#7a131a", "#4f0e13", "#2a0a0d"]
+    colors = ["#ff2a33", "#e8e8e8", "#ff8a8f", "#c51722", "#5c5c63"]
     data = []
     if langs:
         tot = sum(counts.values())
@@ -25,7 +23,7 @@ def build_stats_langs(d):
     W, H = 900, 300
     u, repos, contrib = d["user"], d["repos"], d["contrib"]
     stats = [
-        ("contributions", (contrib.get("total") or {}).get("lastYear", 0)),
+        ("commits", d.get("commits_total") or (contrib.get("total") or {}).get("lastYear", 0)),
         ("PRs", d["prs"]),
         ("issues", d["issues"]),
         ("stars", sum(r.get("stargazers_count", 0) for r in repos)),
@@ -99,7 +97,7 @@ def build_streak(d):
     def plural(n):
         return "%d day" % n if n == 1 else "%d days" % n
     out.append(txt(sx, 108, "{:,}".format(total), 25, RED, 800, cls="up", st="animation-delay:.08s"))
-    out.append(txt(sx, 126, "contributions in the last year", 10.5, "#b3b3b9", cls="up", st="animation-delay:.08s"))
+    out.append(txt(sx, 126, "contributions this year", 10.5, "#b3b3b9", cls="up", st="animation-delay:.08s"))
     out.append(txt(sx, 180, plural(cur), 25, RED, 800, cls="up", st="animation-delay:.16s"))
     out.append(txt(sx, 198, "current streak", 10.5, "#b3b3b9", cls="up", st="animation-delay:.16s"))
     r1 = range_label(ds, cs0, ce) if cur else ""
@@ -177,15 +175,41 @@ ICONS = {
 
 
 def build_socials(buttons):
-    n = len(buttons)
-    bw, bh, gap = 200, 46, 14
-    W = n * bw + (n - 1) * gap
-    out = [svg_open(W, bh, "social links"), style(False)]
-    for i, b in enumerate(buttons):
-        x = i * (bw + gap)
-        out.append('<rect x="%.1f" y="0.5" width="%d" height="%d" rx="8" fill="#0a0a0c" stroke="#17171b"/>' % (x + 0.5, bw - 1, bh - 1))
-        sx = x + (bw - (16 + 9 + len(b["label"]) * 7.5)) / 2
+    bw, bh = 200, 46
+    cards = []
+    for b in buttons:
+        out = [svg_open(bw, bh, b["label"]), style(False)]
+        out.append('<rect x="0.5" y="0.5" width="%d" height="%d" rx="8" fill="#0a0a0c" stroke="#17171b"/>' % (bw - 1, bh - 1))
+        sx = (bw - (16 + 9 + len(b["label"]) * 7.5)) / 2
         out.append('<g transform="translate(%.1f,15) scale(0.6667)">%s</g>' % (sx, ICONS[b["icon"]]))
         out.append(txt(sx + 25, 28.5, b["label"], 12.5, "#d9d9de", 600))
+        out.append("</svg>")
+        cards.append("".join(out))
+    return cards, bw
+
+
+def build_projects_header():
+    W, H = 900, 62
+    out = [svg_open(W, H, "projects"), style(), panel(W, H)]
+    out.append(sec_head(30, 34, "projects", "gh repo list --pinned"))
     out.append("</svg>")
-    return "".join(out), W
+    return "".join(out)
+
+
+def build_footer(d):
+    W, H = 900, 120
+    total = (d["contrib"].get("total") or {}).get("lastYear", 0)
+    out = [svg_open(W, H, "git push origin main"), style(), panel(W, H)]
+    out.append('<rect x="30" y="22" width="9" height="9" fill="%s"/>' % RED)
+    out.append(txt(49, 32, "git push", 15, "#f4f4f6", 700))
+    out.append(txt(49 + len("git push") * 9 + 8, 31.4, "origin main", 12.5, FAINT))
+    out.append(txt(30, 58, "Writing objects: 100%% (%s/%s), done." % ("{:,}".format(total), "{:,}".format(total)), 12.5, "#c6c6cb", cls="up", st="animation-delay:.08s"))
+    out.append(txt(W - 30, 58, "Everything up-to-date", 11.5, RED, anchor="end", cls="up", st="animation-delay:.16s"))
+    n = 44
+    sw, gap = 12, 6
+    x0 = 30
+    for i in range(n):
+        on = i < n - 3
+        out.append('<rect x="%d" y="78" width="%d" height="%d" rx="1" fill="%s" class="p d%d"/>' % (x0 + i * (sw + gap), sw, sw, RED if on else "#3a0d11", bucket(0.12 + i * 0.025)))
+    out.append("</svg>")
+    return "".join(out)

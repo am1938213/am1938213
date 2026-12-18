@@ -2,13 +2,13 @@
 """Builds the profile README cards (assets/*.svg) and README.md from the GitHub account."""
 import sys
 from cards import ASSETS, PINNED, ROOT, SOCIALS, U, build_about, build_hero, build_stack, esc, get_data
-from cards2 import build_project_card, build_socials, build_stats_langs, build_streak
+from cards2 import build_footer, build_project_card, build_projects_header, build_socials, build_stats_langs, build_streak
 
 
 def social_buttons():
     b = []
     if SOCIALS.get("instagram"):
-        b.append({"label": "INSTAGRAM", "href": SOCIALS["instagram"], "icon": "ig"})
+        b.append({"label": "Instagram", "href": SOCIALS["instagram"], "icon": "ig"})
     b.append({"label": "GitHub", "href": "https://github.com/" + U, "icon": "gh"})
     if SOCIALS.get("linkedin"):
         b.append({"label": "LinkedIn", "href": SOCIALS["linkedin"], "icon": "li"})
@@ -32,6 +32,13 @@ def pick_projects(repos):
     return chosen[:4]
 
 
+def img(src, alt, width, href=None):
+    tag = '<img src="assets/%s" alt="%s" width="%d" loading="lazy" />' % (src, esc(alt), width)
+    if href:
+        tag = '<a href="%s">%s</a>' % (esc(href), tag)
+    return tag
+
+
 def main():
     ASSETS.mkdir(exist_ok=True)
     d = get_data()
@@ -45,26 +52,33 @@ def main():
         "assets/stack.svg": build_stack(d),
         "assets/stats-langs.svg": build_stats_langs(d),
         "assets/streak.svg": build_streak(d),
+        "assets/projects-header.svg": build_projects_header(),
     }
     for i, r in enumerate(projects):
         files["assets/project-%d.svg" % (i + 1)] = build_project_card(r, i)
-    socials_svg, socials_w = build_socials(social_buttons())
-    files["assets/socials.svg"] = socials_svg
+    buttons = social_buttons()
+    social_cards, social_w = build_socials(buttons)
+    for i, svg in enumerate(social_cards):
+        files["assets/social-%d.svg" % (i + 1)] = svg
+    files["assets/footer.svg"] = build_footer(d)
 
     md = ['<div align="center">',
-          '  <img src="assets/hero.svg" alt="portrait and name made of contribution squares" width="900" />',
+          '  ' + img("hero.svg", "portrait and name made of contribution squares", 900),
           '</div>', '']
     for fn, alt in (("about.svg", "about \u2014 git log --graph"), ("stack.svg", "stack"),
-                    ("stats-langs.svg", "stats and languages"), ("streak.svg", "contributions and streak")):
-        md += ['<div align="center">', '  <img src="assets/%s" alt="%s" width="900" />' % (fn, esc(alt)), '</div>', '']
+                    ("stats-langs.svg", "stats and languages"), ("streak.svg", "contributions and streak"),
+                    ("projects-header.svg", "projects \u2014 gh repo list --pinned")):
+        md += ['<div align="center">', '  ' + img(fn, alt, 900), '</div>', '']
     for pair in range(0, len(projects), 2):
         parts = []
         for i, p in enumerate(projects[pair:pair + 2]):
             idx = pair + i + 1
-            parts.append('<a href="%s"><img src="assets/project-%d.svg" alt="%s" width="412" /></a>' % (esc(p["html_url"]), idx, esc(p["name"])))
+            parts.append(img("project-%d.svg" % idx, p["name"], 412, p["html_url"]))
         md += ['<div align="center">', "  " + "&nbsp;&nbsp;".join(parts), '</div>', '']
-    for b in social_buttons():
-        md += ['<div align="center">', '  <a href="%s"><img src="assets/socials.svg" alt="%s" width="%d" /></a>' % (esc(b["href"]), esc(b["label"]), socials_w), '</div>', '']
+    md += ['<div align="center">',
+           "  " + "&nbsp;&nbsp;".join(img("social-%d.svg" % (i + 1), b["label"], social_w, b["href"]) for i, b in enumerate(buttons)),
+           '</div>', '']
+    md += ['<div align="center">', '  ' + img("footer.svg", "git push origin main", 900), '</div>', '']
     files["README.md"] = "\n".join(md).rstrip() + "\n"
 
     for rel, content in files.items():
@@ -72,7 +86,7 @@ def main():
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(content, encoding="utf-8")
         print("wrote %s (%d KB)" % (rel, len(content) // 1024))
-    print("done:", d["user"].get("login"), len(d["repos"]), "repos,", len(d["commits"]), "commits")
+    print("done:", d["user"].get("login"), len(d["repos"]), "repos,", len(d["commits"]), "commits,", d.get("commits_total"), "total commits")
     return 0
 
 

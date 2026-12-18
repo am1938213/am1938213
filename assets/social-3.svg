@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="46" viewBox="0 0 200 46" role="img" aria-label="LinkedIn"><style>
+text{font-family:'JetBrains Mono','JBM',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.p{animation:pop .48s cubic-bezier(.2,.8,.25,1) both}
+.n{animation:lock .62s cubic-bezier(.2,.8,.25,1) both;transform-box:fill-box;transform-origin:50% 50%}
+.t{animation:pop .5s cubic-bezier(.2,.8,.25,1) both;transform-box:fill-box;transform-origin:50% 50%}
+.row{animation:rowin .45s cubic-bezier(.2,.8,.25,1) both}
+.up{animation:up .55s ease both}
+.fade{animation:fade .5s ease both}
+.grow{animation:grow .9s cubic-bezier(.3,.7,.3,1) both;transform-box:fill-box;transform-origin:50% 0%}
+@keyframes pop{from{opacity:0;transform:scale(.2)}}
+@keyframes lock{from{opacity:.25;transform:translate(var(--dx,0px),var(--dy,0px)) scale(.35)}}
+@keyframes rowin{from{opacity:0;transform:translateX(-14px)}}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes grow{from{transform:scaleY(0)}}
+.inv{filter:invert(1) brightness(1.4)}
+.d0{animation-delay:0.00s}
+.d1{animation-delay:0.05s}
+.d2{animation-delay:0.10s}
+.d3{animation-delay:0.15s}
+.d4{animation-delay:0.20s}
+.d5{animation-delay:0.25s}
+.d6{animation-delay:0.30s}
+.d7{animation-delay:0.35s}
+.d8{animation-delay:0.40s}
+.d9{animation-delay:0.45s}
+.d10{animation-delay:0.50s}
+.d11{animation-delay:0.55s}
+.d12{animation-delay:0.60s}
+.d13{animation-delay:0.65s}
+.d14{animation-delay:0.70s}
+.d15{animation-delay:0.75s}
+.d16{animation-delay:0.80s}
+.d17{animation-delay:0.85s}
+.d18{animation-delay:0.90s}
+.d19{animation-delay:0.95s}
+.d20{animation-delay:1.00s}
+.d21{animation-delay:1.05s}
+.d22{animation-delay:1.10s}
+.d23{animation-delay:1.15s}
+.d24{animation-delay:1.20s}
+.d25{animation-delay:1.25s}
+.d26{animation-delay:1.30s}
+.d27{animation-delay:1.35s}
+.d28{animation-delay:1.40s}
+.d29{animation-delay:1.45s}
+.d30{animation-delay:1.50s}
+.d31{animation-delay:1.55s}
+.d32{animation-delay:1.60s}
+.d33{animation-delay:1.65s}
+.d34{animation-delay:1.70s}
+.d35{animation-delay:1.75s}
+.d36{animation-delay:1.80s}
+.d37{animation-delay:1.85s}
+.d38{animation-delay:1.90s}
+.d39{animation-delay:1.95s}
+.d40{animation-delay:2.00s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style><rect x="0.5" y="0.5" width="199" height="45" rx="8" fill="#0a0a0c" stroke="#17171b"/><g transform="translate(57.5,15) scale(0.6667)"><path fill="#4aa3ff" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.06c.53-1 1.82-2.05 3.75-2.05 4 0 4.74 2.64 4.74 6.07V21h-4v-5.5c0-1.31-.02-3-1.83-3-1.83 0-2.11 1.43-2.11 2.9V21H9z"/></g><text x="82.5" y="28.5" font-size="12.5" font-weight="600" fill="#d9d9de" text-anchor="start">LinkedIn</text></svg>

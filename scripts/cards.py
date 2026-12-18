@@ -262,26 +262,35 @@ def build_hero(d):
     side = min(iw, ih)
     sx, sy = (iw - side) // 2, int((ih - side) * 0.32)
     px = img.crop((sx, sy, sx + side, sy + side)).resize((42, 42), Image.LANCZOS).load()
-    lums = {}
+    corners = [px[x, y] for x in (0, 41) for y in (0, 41)]
+    bgc = tuple(sum(c[i] for c in corners) / 4.0 for i in range(3))
+    cells = {}
     for cy in range(42):
         for cx in range(42):
             r, g, b = px[cx, cy]
-            lums[(cx, cy)] = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0
-    vals = sorted(lums.values())
-    lo, hi = vals[max(0, len(vals) // 100)], vals[min(len(vals) - 1, len(vals) - len(vals) // 100)]
+            if math.sqrt((r - bgc[0]) ** 2 + (g - bgc[1]) ** 2 + (b - bgc[2]) ** 2) < 45:
+                continue
+            cells[(cx, cy)] = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0
+    if len(cells) < 10:
+        cells = {}
+        for cy in range(42):
+            for cx in range(42):
+                r, g, b = px[cx, cy]
+                cells[(cx, cy)] = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0
+    vals = sorted(cells.values())
+    lo, hi = vals[max(0, len(vals) // 50)], vals[min(len(vals) - 1, len(vals) - len(vals) // 50)]
     if hi - lo < 0.08:
         lo, hi = 0.0, 1.0
     PX, PY, PS, gap = 30, 40, 300, 1.6
     cell = PS / 42.0
-    for cy in range(42):
-        for cx in range(42):
-            lvl = clamp((lums[(cx, cy)] - lo) / (hi - lo), 0, 1)
-            if lvl <= 0.06:
-                continue
-            k = math.pow(lvl, 0.85)
-            r = round(45 + 210 * k); g = round(10 + 52 * k * k); b = round(12 + 48 * k * k)
-            delay = 0.05 + cx * 0.017 + cy * 0.008 + rnd.random() * 0.28
-            out.append('<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="#%02x%02x%02x" class="p d%d"/>' % (PX + cx * cell + gap / 2, PY + cy * cell + gap / 2, cell - gap, cell - gap, r, g, b, bucket(delay)))
+    for (cx, cy), lum in cells.items():
+        lvl = clamp((lum - lo) / (hi - lo), 0, 1)
+        if lvl <= 0.02:
+            continue
+        k = math.pow(lvl, 0.6)
+        r = round(45 + 210 * k); g = round(10 + 52 * k * k); b = round(12 + 48 * k * k)
+        delay = 0.05 + cx * 0.017 + cy * 0.008 + rnd.random() * 0.28
+        out.append('<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="#%02x%02x%02x" class="p d%d"/>' % (PX + cx * cell + gap / 2, PY + cy * cell + gap / 2, cell - gap, cell - gap, r, g, b, bucket(delay)))
     W0, H0, STEP = 560, 190, 9
     n = len(name)
     size = 134
@@ -313,9 +322,11 @@ def build_hero(d):
             dy = (rnd2.random() * 2 - 1) * 18
             s = half * 2 * S * 0.94
             out.append('<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="#ff3039" class="n d%d" style="--dx:%.0fpx;--dy:%.0fpx"/>' % (tx - s / 2, ty - s / 2, s, s, bucket(delay), dx, dy))
-    role_short = role if len(role) <= 48 else role[:47].rstrip() + "\u2026"
+    rsize = 17
+    if len(role) * rsize * 0.6 > 484:
+        rsize = max(10, int(484 / (len(role) * 0.6)))
     out.append('<rect x="370" y="296" width="7" height="7" fill="%s" class="up" style="animation-delay:1.35s"/>' % RED)
-    out.append(txt(388, 306.5, role_short, 17, "#f1f1f3", 700, cls="up", st="animation-delay:1.35s"))
+    out.append(txt(388, 306.5, role, rsize, "#f1f1f3", 700, cls="up", st="animation-delay:1.35s"))
     if loc:
         loc_short = loc if len(loc) <= 54 else loc[:53].rstrip() + "\u2026"
         out.append('<rect x="370" y="331" width="6" height="6" fill="%s" opacity=".9" class="up" style="animation-delay:1.5s"/>' % RED)

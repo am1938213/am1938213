@@ -1,0 +1,434 @@
+import base64, io, json, math, os, random, re, urllib.request
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from xml.sax.saxutils import escape as _e
+from PIL import Image, ImageDraw, ImageFont
+
+U = "am1938213"
+PINNED = ["mari-birthday", "National-training-programme-V2", "Eid-al-Adha-V1", "National-training-programme-V1"]
+SOCIALS = {"instagram": "", "linkedin": "", "email": ""}
+ROOT = Path(__file__).resolve().parent.parent
+ASSETS = ROOT / "assets"
+CACHE = Path(__file__).resolve().parent / ".cache"
+API = "https://api.github.com"
+CA = "https://github-contributions-api.jogruber.de/v4"
+TOKEN = os.environ.get("GITHUB_TOKEN", "")
+BG = "#070709"; PANEL = "#0b0b0d"; LINE = "#17171b"; RED = "#ff2a33"; RED_DIM = "#7a141a"
+MUTED = "#85858c"; FAINT = "#5c5c63"
+FONT = "'JetBrains Mono','JBM',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
+TTF = "https://raw.githubusercontent.com/JetBrains/JetBrainsMono/master/fonts/ttf/JetBrainsMono-ExtraBold.ttf"
+WOFF = "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2"
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+DEV = {
+    "JavaScript": ("javascript/javascript-original", "JS"), "TypeScript": ("typescript/typescript-original", "TS"),
+    "HTML": ("html5/html5-original", "H5"), "CSS": ("css3/css3-original", "C3"), "SCSS": ("sass/sass-original", "Sc"),
+    "Python": ("python/python-original", "Py"), "Java": ("java/java-original", "Jv"), "C": ("c/c-original", "C"),
+    "C++": ("cplusplus/cplusplus-original", "C+"), "C#": ("csharp/csharp-original", "C#"),
+    "Go": ("go/go-original-wordmark", "Go"), "Rust": ("rust/rust-original", "Rs"), "Ruby": ("ruby/ruby-original", "Rb"),
+    "PHP": ("php/php-original", "PH"), "Shell": ("bash/bash-original", "Sh"), "Swift": ("swift/swift-original", "Sw"),
+    "Kotlin": ("kotlin/kotlin-original", "Kt"), "Dart": ("dart/dart-original", "Da"), "Vue": ("vuejs/vuejs-original", "Vu"),
+    "Svelte": ("svelte/svelte-original", "Sv"), "Lua": ("lua/lua-original", "Lu"), "R": ("r/r-original", "R"),
+    "Dockerfile": ("docker/docker-original", "Do"), "Jupyter Notebook": ("jupyter/jupyter-original", "Jp"),
+    "PowerShell": ("powershell/powershell-original", "PS"),
+}
+DEMO = ["JavaScript", "TypeScript", "React", "Next.js", "Node.js", "Python", "PHP", "Three.js", "Vite", "Tailwind", "Postgres", "Docker", "Figma", "Git", "Vercel", "HTML"]
+DEMO_SLUG = {"React": "react/react-original", "Next.js": "nextjs/nextjs-original", "Node.js": "nodejs/nodejs-original", "Three.js": "threejs/threejs-original", "Vite": "vitejs/vitejs-original", "Tailwind": "tailwindcss/tailwindcss-original", "Postgres": "postgresql/postgresql-original", "Figma": "figma/figma-original", "Git": "git/git-original", "Vercel": "vercel/vercel-original"}
+DEMO_FB = {"React": "Re", "Next.js": "Nx", "Node.js": "No", "Three.js": "3j", "Vite": "Vi", "Tailwind": "Tw", "Postgres": "Pg", "Figma": "Fi", "Git": "Gi", "Vercel": "Vc"}
+
+
+def esc(s):
+    return _e(str(s), {'"': "&quot;"})
+
+
+def fetch(url, headers=None):
+    req = urllib.request.Request(url, headers={"User-Agent": "profile-cards"})
+    for k, v in (headers or {}).items():
+        req.add_header(k, v)
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return r.read()
+
+
+def api(url):
+    h = {"Accept": "application/vnd.github+json"}
+    if TOKEN:
+        h["Authorization"] = "Bearer " + TOKEN
+    return json.loads(fetch(url, h).decode("utf-8"))
+
+
+def cached(url, name):
+    CACHE.mkdir(exist_ok=True)
+    p = CACHE / name
+    if p.exists() and p.stat().st_size > 0:
+        return p.read_bytes()
+    d = fetch(url)
+    p.write_bytes(d)
+    return d
+
+
+def woff_uri():
+    try:
+        return "data:font/woff2;base64," + base64.b64encode(cached(WOFF, "jbmono.woff2")).decode("ascii")
+    except Exception as e:
+        print("font fetch failed:", e)
+        return ""
+
+
+def font_ttf():
+    CACHE.mkdir(exist_ok=True)
+    p = CACHE / "jb800.ttf"
+    if not p.exists() or p.stat().st_size == 0:
+        p.write_bytes(fetch(TTF))
+    return p
+
+
+DELAYS = "\n".join(".d%d{animation-delay:%.2fs}" % (i, i * 0.05) for i in range(41))
+MOTION = """
+text{font-family:%s}
+.p{animation:pop .48s cubic-bezier(.2,.8,.25,1) both}
+.n{animation:lock .62s cubic-bezier(.2,.8,.25,1) both;transform-box:fill-box;transform-origin:50%% 50%%}
+.t{animation:pop .5s cubic-bezier(.2,.8,.25,1) both;transform-box:fill-box;transform-origin:50%% 50%%}
+.row{animation:rowin .45s cubic-bezier(.2,.8,.25,1) both}
+.up{animation:up .55s ease both}
+.fade{animation:fade .5s ease both}
+.grow{animation:grow .9s cubic-bezier(.3,.7,.3,1) both;transform-box:fill-box;transform-origin:50%% 0%%}
+@keyframes pop{from{opacity:0;transform:scale(.2)}}
+@keyframes lock{from{opacity:.25;transform:translate(var(--dx,0px),var(--dy,0px)) scale(.35)}}
+@keyframes rowin{from{opacity:0;transform:translateX(-14px)}}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes grow{from{transform:scaleY(0)}}
+.inv{filter:invert(1) brightness(1.4)}
+%s
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+""" % (FONT, DELAYS)
+
+
+def style(font=True):
+    css = MOTION
+    if font:
+        uri = woff_uri()
+        if uri:
+            css = "@font-face{font-family:'JBM';font-style:normal;font-weight:100 900;src:url(%s) format('woff2')}\n" % uri + css
+    return "<style>" + css + "</style>"
+
+
+def svg_open(w, h, label):
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" role="img" aria-label="%s">' % (w, h, w, h, esc(label))
+
+
+def panel(w, h, rx=12):
+    return '<rect x="0.5" y="0.5" width="%d" height="%d" rx="%d" fill="%s" stroke="#15151b"/>' % (w - 1, h - 1, rx, BG)
+
+
+def txt(x, y, s, size, fill, weight=400, anchor="start", cls="", st="", op=None):
+    o = ' opacity="%s"' % op if op is not None else ""
+    c = ' class="%s"' % cls if cls else ""
+    q = ' style="%s"' % st if st else ""
+    return '<text x="%.1f" y="%.1f" font-size="%s" font-weight="%d" fill="%s" text-anchor="%s"%s%s%s>%s</text>' % (x, y, size, weight, fill, anchor, o, c, q, esc(s))
+
+
+def sec_head(x, cy, name, cmd=""):
+    out = ['<rect x="%d" y="%.1f" width="9" height="9" fill="%s"/>' % (x, cy - 4.5, RED)]
+    nx = x + 19
+    out.append(txt(nx, cy + 5.3, name, 15, "#f4f4f6", 700))
+    if cmd:
+        out.append(txt(nx + len(name) * 9 + 14, cy + 4.4, cmd, 12.5, FAINT))
+    return "".join(out)
+
+
+def clamp(v, a, b):
+    return max(a, min(b, v))
+
+
+def bucket(t):
+    return min(40, max(0, int(round(t / 0.05))))
+
+
+def get_data():
+    u = api(API + "/users/" + U)
+    repos = [r for r in api(API + "/users/" + U + "/repos?per_page=100&sort=pushed&type=owner") if not r.get("fork")]
+    try:
+        events = api(API + "/users/" + U + "/events/public?per_page=100")
+    except Exception:
+        events = []
+    def cnt(kind):
+        try:
+            return api(API + "/search/issues?q=author:%s+type:%s&per_page=1" % (U, kind)).get("total_count", 0)
+        except Exception:
+            return 0
+    prs, issues = cnt("pr"), cnt("issue")
+    contrib = json.loads(fetch(CA + "/" + U + "?y=last").decode("utf-8"))
+    avatar = fetch(u["avatar_url"] + ("&" if "?" in u["avatar_url"] else "?") + "s=160")
+    commits = []
+    for ev in events or []:
+        if ev.get("type") != "PushEvent":
+            continue
+        for c in (ev.get("payload") or {}).get("commits") or []:
+            commits.append({"sha": c.get("sha", ""), "msg": (c.get("message") or "").split("\n")[0], "date": ev.get("created_at", "")})
+    if not commits:
+        for r in repos[:3]:
+            try:
+                for c in api(API + "/repos/%s/%s/commits?author=%s&per_page=6" % (U, r["name"], U)):
+                    commits.append({"sha": c.get("sha", ""), "msg": ((c.get("commit") or {}).get("message") or "").split("\n")[0], "date": ((c.get("commit") or {}).get("author") or {}).get("date", "")})
+                if commits:
+                    break
+            except Exception:
+                continue
+    return {"user": u, "repos": repos, "commits": commits[:6], "prs": prs, "issues": issues, "contrib": contrib, "avatar": avatar}
+
+
+def rel_date(iso):
+    try:
+        d = datetime.fromisoformat(iso.replace("Z", "+00:00"))
+    except Exception:
+        return ""
+    days = (datetime.now(timezone.utc) - d).days
+    if days <= 0:
+        return "today"
+    if days == 1:
+        return "yesterday"
+    if days < 7:
+        return "this week"
+    if days < 14:
+        return "last week"
+    return "%s %d" % (MONTHS[d.month - 1], d.year)
+
+
+def calc_streaks(days):
+    ds = sorted([d for d in days if d.get("date")], key=lambda d: d["date"])
+    n = len(ds)
+    end = n - 1
+    if end >= 0 and not ds[end].get("count"):
+        end -= 1
+    cur, i = 0, end
+    while i >= 0 and ds[i].get("count", 0) > 0:
+        cur += 1
+        i -= 1
+    best, bs, run = 0, 0, 0
+    for k in range(n):
+        if ds[k].get("count", 0) > 0:
+            run += 1
+            if run > best:
+                best, bs = run, k - run + 1
+        else:
+            run = 0
+    return ds, cur, i + 1, end, best, bs, bs + best - 1
+
+
+def range_label(ds, a, b):
+    if a < 0 or b < 0 or a >= len(ds) or b >= len(ds) or b < a:
+        return ""
+    def f(s):
+        y, m, d = s.split("-")
+        return "%s %d" % (MONTHS[int(m) - 1], int(d))
+    A, B = f(ds[a]["date"]), f(ds[b]["date"])
+    return A if A == B else A + " \u2013 " + B
+
+
+def build_heat(days):
+    by = {d["date"]: d for d in days if d.get("date")}
+    today = date.today()
+    start = today - timedelta(days=(today.weekday() + 1) % 7) - timedelta(weeks=51)
+    cells, months = [], []
+    for w in range(52):
+        for d in range(7):
+            t = start + timedelta(days=w * 7 + d)
+            rec = by.get(t.isoformat())
+            lvl = 0 if (t > today or not rec) else clamp(int(rec.get("level", 0)), 0, 4)
+            cells.append({"w": w, "d": d, "lvl": lvl})
+            if t.day == 1:
+                months.append({"label": MONTHS[t.month - 1], "col": w + 1})
+    return cells, months
+
+
+def build_hero(d):
+    u, avatar = d["user"], d["avatar"]
+    W, H = 900, 380
+    name = (u.get("name") or u.get("login") or U).upper()
+    role = (u.get("bio") or "Developer on GitHub").strip()
+    loc = (u.get("location") or "").strip()
+    rnd = random.Random(1337)
+    out = [svg_open(W, H, name + " \u2014 portrait and name made of squares"), style(), panel(W, H)]
+    out.append('<defs><radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff2a33" stop-opacity=".22"/><stop offset="1" stop-color="#ff2a33" stop-opacity="0"/></radialGradient></defs>')
+    out.append('<ellipse cx="180" cy="190" rx="170" ry="160" fill="url(#glow)"/>')
+    img = Image.open(io.BytesIO(avatar)).convert("RGB")
+    iw, ih = img.size
+    side = min(iw, ih)
+    sx, sy = (iw - side) // 2, int((ih - side) * 0.32)
+    px = img.crop((sx, sy, sx + side, sy + side)).resize((42, 42), Image.LANCZOS).load()
+    lums = {}
+    for cy in range(42):
+        for cx in range(42):
+            r, g, b = px[cx, cy]
+            lums[(cx, cy)] = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0
+    vals = sorted(lums.values())
+    lo, hi = vals[max(0, len(vals) // 100)], vals[min(len(vals) - 1, len(vals) - len(vals) // 100)]
+    if hi - lo < 0.08:
+        lo, hi = 0.0, 1.0
+    PX, PY, PS, gap = 30, 40, 300, 1.6
+    cell = PS / 42.0
+    for cy in range(42):
+        for cx in range(42):
+            lvl = clamp((lums[(cx, cy)] - lo) / (hi - lo), 0, 1)
+            if lvl <= 0.06:
+                continue
+            k = math.pow(lvl, 0.85)
+            r = round(45 + 210 * k); g = round(10 + 52 * k * k); b = round(12 + 48 * k * k)
+            delay = 0.05 + cx * 0.017 + cy * 0.008 + rnd.random() * 0.28
+            out.append('<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="#%02x%02x%02x" class="p d%d"/>' % (PX + cx * cell + gap / 2, PY + cy * cell + gap / 2, cell - gap, cell - gap, r, g, b, bucket(delay)))
+    W0, H0, STEP = 560, 190, 9
+    n = len(name)
+    size = 134
+    tw = n * size * 0.6 + max(0, n - 1) * 4
+    if tw > W0 - 26:
+        size = int(size * (W0 - 26) / tw)
+        tw = n * size * 0.6 + max(0, n - 1) * 3
+    spacing = 4 if size >= 130 else 3
+    font = ImageFont.truetype(str(font_ttf()), size)
+    off = Image.new("L", (W0, H0), 0)
+    dr = ImageDraw.Draw(off)
+    x = (W0 - tw) / 2
+    for ch in name:
+        dr.text((x, H0 / 2), ch, font=font, fill=255, anchor="lm")
+        x += size * 0.6 + spacing
+    ox = off.load()
+    cols, rows = W0 // STEP, H0 // STEP
+    NX, NY, S = 370, 95, 500.0 / W0
+    half = (STEP - 1.4) / 2
+    rnd2 = random.Random(42)
+    for ry in range(rows):
+        for rx in range(cols):
+            if ox[min(W0 - 1, rx * STEP + STEP // 2), min(H0 - 1, ry * STEP + STEP // 2)] < 120:
+                continue
+            tx = NX + (rx * STEP + STEP / 2) * S
+            ty = NY + (ry * STEP + STEP / 2) * S
+            delay = 0.55 + (rx / cols) * 0.55 + rnd2.random() * 0.32
+            dx = (rnd2.random() * 2 - 1) * 26
+            dy = (rnd2.random() * 2 - 1) * 18
+            s = half * 2 * S * 0.94
+            out.append('<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="#ff3039" class="n d%d" style="--dx:%.0fpx;--dy:%.0fpx"/>' % (tx - s / 2, ty - s / 2, s, s, bucket(delay), dx, dy))
+    role_short = role if len(role) <= 48 else role[:47].rstrip() + "\u2026"
+    out.append('<rect x="370" y="296" width="7" height="7" fill="%s" class="up" style="animation-delay:1.35s"/>' % RED)
+    out.append(txt(388, 306.5, role_short, 17, "#f1f1f3", 700, cls="up", st="animation-delay:1.35s"))
+    if loc:
+        loc_short = loc if len(loc) <= 54 else loc[:53].rstrip() + "\u2026"
+        out.append('<rect x="370" y="331" width="6" height="6" fill="%s" opacity=".9" class="up" style="animation-delay:1.5s"/>' % RED)
+        out.append(txt(387, 339.5, loc_short, 13, MUTED, cls="up", st="animation-delay:1.5s"))
+    out.append("</svg>")
+    return "".join(out)
+
+
+def build_about(d):
+    W = 900
+    commits = d["commits"] or [{"sha": "0000000", "msg": "init: @" + U + " on GitHub", "date": ""}]
+    rows = []
+    for i, c in enumerate(commits[:6]):
+        msg = c["msg"] or "update"
+        if len(msg) > 74:
+            msg = msg[:73].rstrip() + "\u2026"
+        rows.append({"hash": (c["sha"] or "")[:7], "head": i == 0, "msg": msg, "date": rel_date(c["date"])})
+    top0, rh = 80, 32
+    H = top0 + len(rows) * rh + 14
+    out = [svg_open(W, H, "about \u2014 git log --graph"), style(), panel(W, H)]
+    out.insert(1, '<defs><linearGradient id="ln" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient></defs>' % (RED, RED_DIM))
+    out.append(sec_head(30, 42, "about", "git log --graph"))
+    lx = 38
+    out.append('<rect x="%.1f" y="%d" width="1.8" height="%d" fill="url(#ln)" class="grow" style="animation-delay:.05s"/>' % (lx - 0.9, top0, len(rows) * rh - 6))
+    for i, r in enumerate(rows):
+        top = top0 + i * rh
+        g = ['<g class="row" style="animation-delay:%.2fs">' % (0.1 + i * 0.08)]
+        if i == 0:
+            g.append('<rect x="%d" y="%d" width="12" height="12" fill="%s" stroke="%s" stroke-width="2"/>' % (lx - 6, top + 4, BG, RED))
+        else:
+            g.append('<rect x="%d" y="%d" width="12" height="12" fill="%s"/>' % (lx - 6, top + 4, RED))
+        base = top + 20
+        g.append(txt(62, base, r["hash"], 13.5, "#e3e3e6", 700))
+        cur = 62 + len(r["hash"]) * 8.1 + 8
+        if r["head"]:
+            label = "HEAD \u2192 main"
+            bw = len(label) * 6.6 + 14
+            g.append('<rect x="%.1f" y="%d" width="%.1f" height="17" rx="3" fill="rgba(255,42,51,0.12)" stroke="rgba(255,42,51,0.32)"/>' % (cur, top + 6, bw))
+            g.append(txt(cur + 7, top + 18.5, label, 11, RED, 700))
+            cur += bw + 7
+        g.append(txt(cur, base, r["msg"], 13.5, "#c6c6cb"))
+        g.append(txt(W - 30, base - 1, r["date"], 11.5, FAINT, anchor="end"))
+        g.append("</g>")
+        out.append("".join(g))
+    out.append("</svg>")
+    return "".join(out)
+
+
+def devicon(slug, prefix):
+    try:
+        raw = fetch("https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/" + slug + ".svg").decode("utf-8")
+    except Exception:
+        return None, "0 0 128 128"
+    vb = re.search(r'viewBox="([^"]+)"', raw)
+    vb = vb.group(1) if vb else "0 0 128 128"
+    raw = re.sub(r"<\?xml[^>]*\?>", "", raw)
+    raw = re.sub(r"<!--.*?-->", "", raw, flags=re.S)
+    m = re.search(r"<svg[^>]*>(.*)</svg>", raw, flags=re.S)
+    inner = m.group(1) if m else raw
+    inner = re.sub(r'id="([^"]+)"', lambda mm: 'id="%s%s"' % (prefix, mm.group(1)), inner)
+    inner = re.sub(r'url\(#([^)]+)\)', lambda mm: "url(#%s%s)" % (prefix, mm.group(1)), inner)
+    inner = re.sub(r'href="#([^"]+)"', lambda mm: 'href="#%s%s"' % (prefix, mm.group(1)), inner)
+    return inner, vb
+
+
+def stack_tiles(repos):
+    counts = {}
+    for r in repos:
+        if r.get("language"):
+            counts[r["language"]] = counts.get(r["language"], 0) + 1
+    langs = sorted(counts, key=lambda k: -counts[k])
+    tiles = []
+    if langs:
+        for ln in langs:
+            dv = DEV.get(ln)
+            tiles.append({"n": ln, "s": dv[0] if dv else "", "fb": dv[1] if dv else ln[:2].upper(), "inv": False})
+        for nm in DEMO:
+            if len(tiles) >= 16:
+                break
+            if any(t["n"].lower() == nm.lower() for t in tiles):
+                continue
+            dv = DEV.get(nm)
+            slug = dv[0] if dv else DEMO_SLUG.get(nm, "")
+            fb = dv[1] if dv else DEMO_FB.get(nm, nm[:2].upper())
+            tiles.append({"n": nm, "s": slug, "fb": fb, "inv": nm == "Next.js"})
+    if not tiles:
+        for nm in DEMO:
+            dv = DEV.get(nm)
+            tiles.append({"n": nm, "s": dv[0] if dv else DEMO_SLUG.get(nm, ""), "fb": dv[1] if dv else DEMO_FB.get(nm, nm[:2].upper()), "inv": nm == "Next.js"})
+    return tiles[:16]
+
+
+def build_stack(d):
+    W = 900
+    tiles = stack_tiles(d["repos"])
+    rows = (len(tiles) + 7) // 8
+    top0, th = 78, 92
+    H = top0 + rows * th + (rows - 1) * 12 + 26
+    out = [svg_open(W, H, "stack"), style(), panel(W, H)]
+    out.append(sec_head(30, 42, "stack", "ls ~/stack | wc -l"))
+    tw = (W - 60 - 7 * 12) / 8.0
+    for i, t in enumerate(tiles):
+        col, row = i % 8, i // 8
+        x = 30 + col * (tw + 12)
+        y = top0 + row * (th + 12)
+        cx = x + tw / 2
+        g = ['<g class="t" style="animation-delay:%.2fs">' % (0.1 + i * 0.035)]
+        g.append('<rect x="%.1f" y="%d" width="%.1f" height="%d" rx="7" fill="%s" stroke="%s"/>' % (x, y, tw, th, PANEL, LINE))
+        inner, vb = (None, "0 0 128 128")
+        if t["s"]:
+            inner, vb = devicon(t["s"], "i%d-" % i)
+        if inner:
+            inv = ' class="inv"' if t.get("inv") else ""
+            g.append('<svg x="%.1f" y="%d" width="34" height="34" viewBox="%s"%s>%s</svg>' % (cx - 17, y + 16, vb, inv, inner))
+        else:
+            g.append('<rect x="%.1f" y="%d" width="28" height="28" rx="4" fill="#1b1114" stroke="rgba(255,42,51,0.35)"/>' % (cx - 14, y + 19))
+            g.append(txt(cx, y + 37.5, t["fb"], 10, RED, 700, anchor="middle"))
+        g.append(txt(cx, y + th - 14, t["n"], 11, "#a9a9af", anchor="middle"))
+        g.append("</g>")
+        out.append("".join(g))
+    out.append("</svg>")
+    return "".join(out)

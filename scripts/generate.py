@@ -81,10 +81,10 @@ def main():
         parts = []
         for i, p in enumerate(projects[pair:pair + 2]):
             idx = pair + i + 1
-            parts.append(img("project-%d.svg" % idx, p["name"], 420, p["html_url"]))
-        md += ['<div align="center">', "  " + "".join(parts), '</div>', '']
+            parts.append(img("project-%d.svg" % idx, p["name"], 412, p["html_url"]))
+        md += ['<div align="center">', "  " + "&nbsp;&nbsp;".join(parts), '</div>', '']
     md += ['<div align="center">',
-           "  " + "".join(img("social-%d.svg" % (i + 1), b["label"], social_w, b["href"]) for i, b in enumerate(buttons)),
+           "  " + "&nbsp;&nbsp;".join(img("social-%d.svg" % (i + 1), b["label"], social_w, b["href"]) for i, b in enumerate(buttons)),
            '</div>', '']
     md += ['<div align="center">', '  ' + img("footer.svg", "git push origin main", 900), '</div>', '']
     files["README.md"] = "\n".join(md).rstrip() + "\n"

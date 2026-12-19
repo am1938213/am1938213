@@ -136,42 +136,37 @@ def wrap(s, width, size):
 
 
 def build_project_card(repo, index):
-    W, H = 420, 150
-    left = index % 2 == 0
-    x0 = 30 if left else 20
-    x1 = W - 16 if left else W
-    out = [svg_open(W, H, "project " + repo["name"]), style(), '<rect width="%d" height="%d" fill="%s"/>' % (W, H, BG)]
+    W, H = 412, 144
+    out = [svg_open(W, H, "project " + repo["name"]), style(), panel(W, H, 8)]
+    out.insert(2, '<defs><linearGradient id="cbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c0c0f"/><stop offset="1" stop-color="#08080a"/></linearGradient></defs>')
+    out.append('<rect x="0.5" y="0.5" width="%d" height="%d" rx="8" fill="url(#cbg)" stroke="#1a1a1f"/>' % (W - 1, H - 1))
     g = ['<g class="up" style="animation-delay:%.2fs">' % (0.1 + index * 0.09)]
-    g.append('<g transform="translate(%.1f,9) scale(0.875)" fill="none" stroke="#8b8b92" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2.5A1.5 1.5 0 0 1 3.5 1h7.3a1.5 1.5 0 0 1 1.5 1.5V9"/><path d="M2 2.5v9A1.5 1.5 0 0 0 3.5 13H6"/><path d="M2.8 3.2h8.2"/><circle cx="11" cy="12" r="2"/><path d="M11 14v1"/></g>' % x0)
-    name_len = len(repo["name"])
-    max_len = 24 if left else 26
-    title = repo["name"] if name_len <= max_len else repo["name"][:max_len - 1] + "…"
-    tsize = 16.5
-    g.append(txt(x0 + 25, 24, title, tsize, RED, 800))
-    g.append(txt(x0 + 25 + len(title) * tsize * 0.6 + 12, 23.5, "Public", 12, "#8f8f96"))
-    stars = int(repo.get("stargazers_count", 0) or 0)
-    n = max(1, stars)
-    sw, gap = 8, 4
-    sx = x1 - (n * sw + (n - 1) * gap)
-    for k in range(n):
-        fill = RED if stars else "#3a0d11"
-        g.append('<rect x="%.0f" y="12" width="%d" height="%d" rx="1.5" fill="%s"/>' % (sx + k * (sw + gap), sw, sw, fill))
+    g.append('<g transform="translate(18,17) scale(0.875)" fill="none" stroke="#8b8b92" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2.5A1.5 1.5 0 0 1 3.5 1h7.3a1.5 1.5 0 0 1 1.5 1.5V9"/><path d="M2 2.5v9A1.5 1.5 0 0 0 3.5 13H6"/><path d="M2.8 3.2h8.2"/><circle cx="11" cy="12" r="2"/><path d="M11 14v1"/></g>')
+    title = repo["name"]
+    if len(title) > 26:
+        title = title[:25] + "…"
+    g.append(txt(40, 32, title, 15, RED, 700))
+    bx = 40 + len(title) * 9 + 9
+    g.append('<rect x="%.1f" y="19" width="46" height="16" rx="8" fill="none" stroke="#2b2b32"/>' % bx)
+    g.append(txt(bx + 23, 30.5, "Public", 9.5, "#8f8f96", anchor="middle"))
+    sn = str(repo.get("stargazers_count", 0))
+    g.append(txt(W - 18, 32, sn, 11, RED, 600, anchor="end"))
+    g.append('<g transform="translate(%.1f,20) scale(0.6875)" fill="%s"><path d="M8 .9l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4L3.5 14.6l.9-5L.8 6.1l5-.7z"/></g>' % (W - 18 - len(sn) * 6.6 - 15, RED))
     desc = (repo.get("description") or "No description yet.").strip()
-    cw = x1 - x0
-    lines = wrap(desc, cw, 13)
+    lines = wrap(desc, W - 38, 12.5)
     if len(lines) > 2:
         lines = lines[:2]
     if " ".join(lines) != desc:
         lines[-1] = lines[-1][:-1].rstrip() + "…" if len(lines[-1]) > 2 else lines[-1] + "…"
-    g.append(txt(x0, 54, lines[0], 13, "#b0b0b6"))
+    g.append(txt(19, 64, lines[0], 12.5, "#b0b0b6"))
     if len(lines) > 1:
-        g.append(txt(x0, 73, lines[1], 13, "#b0b0b6"))
+        g.append(txt(19, 82, lines[1], 12.5, "#b0b0b6"))
     tags = ([repo["language"]] if repo.get("language") else []) + [t for t in (repo.get("topics") or []) if t != repo.get("language")]
-    tx = x0
+    tx = 19
     for t in tags[:4]:
-        g.append('<circle cx="%.1f" cy="%.1f" r="4.5" fill="%s"/>' % (tx + 4.5, 126.5, RED))
-        g.append(txt(tx + 17, 131, t, 12.5, "#d6d6da", 700))
-        tx += 17 + len(t) * 7.5 + 18
+        g.append('<rect x="%d" y="112" width="7" height="7" fill="%s"/>' % (tx, RED))
+        g.append(txt(tx + 13, 120, t, 11, "#c2c2c8"))
+        tx += 13 + len(t) * 6.6 + 13
     g.append("</g>")
     out.append("".join(g))
     out.append("</svg>")
@@ -179,22 +174,21 @@ def build_project_card(repo, index):
 
 
 ICONS = {
-    "gh": '<path fill="#ececef" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.17c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>',
-    "ig": '<defs><linearGradient id="igrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".35" stop-color="#fa7e1e"/><stop offset=".6" stop-color="#d62976"/><stop offset=".85" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect x="1" y="1" width="22" height="22" rx="6" fill="url(#igrad)"/><g fill="none" stroke="#fff" stroke-width="1.8"><rect x="6" y="6" width="12" height="12" rx="3.6"/><circle cx="12" cy="12" r="2.9"/><circle cx="16.6" cy="7.4" r=".9" fill="#fff" stroke="none"/></g>',
-    "li": '<rect x="1" y="1" width="22" height="22" rx="3" fill="#2f7fd1"/><path fill="#fff" d="M6.2 8.3a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8zM5 9.5h2.4V19H5zM9.3 9.5h2.3v1.3h.03c.32-.6 1.1-1.23 2.27-1.23 2.42 0 2.87 1.6 2.87 3.67V19h-2.4v-4.2c0-1-.02-2.3-1.4-2.3-1.4 0-1.62 1.1-1.62 2.23V19H9.3z"/>',
-    "ml": '<rect x="1.5" y="4.5" width="21" height="15" rx="2.5" fill="#1a0a0d" stroke="#ff3b4c" stroke-width="2"/><path d="M3 6.5l9 7 9-7" fill="none" stroke="#ff3b4c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+    "gh": '<path fill="#e8e8ec" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.17c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>',
+    "ig": '<g fill="none" stroke="#ff3b5c" stroke-width="2"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.6" cy="6.4" r="1.2" fill="#ff3b5c" stroke="none"/></g>',
+    "li": '<path fill="#4aa3ff" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.06c.53-1 1.82-2.05 3.75-2.05 4 0 4.74 2.64 4.74 6.07V21h-4v-5.5c0-1.31-.02-3-1.83-3-1.83 0-2.11 1.43-2.11 2.9V21H9z"/>',
+    "ml": '<g fill="none" stroke="#c9c9cf" stroke-width="2"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/></g>',
 }
 
 
 def build_socials(buttons):
-    bw, bh = 210, 64
+    bw, bh = 210, 46
     cards = []
     for b in buttons:
-        out = [svg_open(bw, bh, b["label"]), style(False), '<rect width="%d" height="%d" fill="%s"/>' % (bw, bh, BG)]
-        lw = len(b["label"]) * 9.9
-        sx = (bw - (30 + 10 + lw)) / 2
-        out.append('<g transform="translate(%.1f,17) scale(1.25)">%s</g>' % (sx, ICONS[b["icon"]]))
-        out.append(txt(sx + 40, 37.5, b["label"], 16.5, "#eaeaf0", 700))
+        out = [svg_open(bw, bh, b["label"]), style(False)]
+        sx = (bw - (22 + 9 + len(b["label"]) * 8.6)) / 2
+        out.append('<g transform="translate(%.1f,12) scale(0.9167)">%s</g>' % (sx, ICONS[b["icon"]]))
+        out.append(txt(sx + 31, 29.5, b["label"], 14, "#e6e6ea", 700))
         out.append("</svg>")
         cards.append("".join(out))
     return cards, bw

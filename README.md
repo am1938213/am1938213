@@ -23,15 +23,15 @@
 </div>
 
 <div align="center">
-  <a href="https://github.com/am1938213/mari-birthday"><img src="assets/project-1.svg" alt="mari-birthday" width="420" loading="lazy" /></a><a href="https://github.com/am1938213/National-training-programme-V2"><img src="assets/project-2.svg" alt="National-training-programme-V2" width="420" loading="lazy" /></a>
+  <a href="https://github.com/am1938213/mari-birthday"><img src="assets/project-1.svg" alt="mari-birthday" width="412" loading="lazy" /></a>&nbsp;&nbsp;<a href="https://github.com/am1938213/National-training-programme-V2"><img src="assets/project-2.svg" alt="National-training-programme-V2" width="412" loading="lazy" /></a>
 </div>
 
 <div align="center">
-  <a href="https://github.com/am1938213/Eid-al-Adha-V1"><img src="assets/project-3.svg" alt="Eid-al-Adha-V1" width="420" loading="lazy" /></a><a href="https://github.com/am1938213/National-training-programme-V1"><img src="assets/project-4.svg" alt="National-training-programme-V1" width="420" loading="lazy" /></a>
+  <a href="https://github.com/am1938213/Eid-al-Adha-V1"><img src="assets/project-3.svg" alt="Eid-al-Adha-V1" width="412" loading="lazy" /></a>&nbsp;&nbsp;<a href="https://github.com/am1938213/National-training-programme-V1"><img src="assets/project-4.svg" alt="National-training-programme-V1" width="412" loading="lazy" /></a>
 </div>
 
 <div align="center">
-  <a href="https://instagram.com/neev_builds"><img src="assets/social-1.svg" alt="Instagram" width="210" loading="lazy" /></a><a href="https://github.com/am1938213"><img src="assets/social-2.svg" alt="GitHub" width="210" loading="lazy" /></a><a href="https://linkedin.com/in/neevbuilds"><img src="assets/social-3.svg" alt="LinkedIn" width="210" loading="lazy" /></a><a href="mailto:hello@neevbuilds.com"><img src="assets/social-4.svg" alt="Email" width="210" loading="lazy" /></a>
+  <a href="https://instagram.com/neev_builds"><img src="assets/social-1.svg" alt="Instagram" width="210" loading="lazy" /></a>&nbsp;&nbsp;<a href="https://github.com/am1938213"><img src="assets/social-2.svg" alt="GitHub" width="210" loading="lazy" /></a>&nbsp;&nbsp;<a href="https://linkedin.com/in/neevbuilds"><img src="assets/social-3.svg" alt="LinkedIn" width="210" loading="lazy" /></a>&nbsp;&nbsp;<a href="mailto:hello@neevbuilds.com"><img src="assets/social-4.svg" alt="Email" width="210" loading="lazy" /></a>
 </div>
 
 <div align="center">

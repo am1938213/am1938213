@@ -3,7 +3,7 @@
 import re
 import sys
 from cards import ASSETS, CYCLE, PINNED, ROOT, SOCIALS, U, build_about, build_hero, build_stack, esc, get_data
-from cards2 import build_footer, build_project_card, build_projects_header, build_socials, build_stats_langs, build_streak
+from cards2 import CARD_GAP, CARD_W, build_footer, build_projects_header, build_projects_row, build_socials, build_stats_langs, build_streak
 
 
 def social_buttons():
@@ -62,8 +62,12 @@ def main():
         "assets/streak.svg": build_streak(d),
         "assets/projects-header.svg": build_projects_header(),
     }
-    for i, r in enumerate(projects):
-        files["assets/project-%d.svg" % (i + 1)] = build_project_card(r, i)
+    rows = []
+    for row_i in range(0, len(projects), 2):
+        chunk = projects[row_i:row_i + 2]
+        fn = "projects-row-%d.svg" % (row_i // 2 + 1)
+        files["assets/" + fn] = build_projects_row(list(enumerate(chunk, start=row_i)))
+        rows.append((fn, chunk, CARD_W * len(chunk) + CARD_GAP * (len(chunk) - 1)))
     buttons = social_buttons()
     social_cards, social_w = build_socials(buttons)
     for i, svg in enumerate(social_cards):
@@ -77,12 +81,9 @@ def main():
                     ("stats-langs.svg", "stats and languages"), ("streak.svg", "contributions and streak"),
                     ("projects-header.svg", "projects — gh repo list --pinned")):
         md += ['<div align="center">', '  ' + img(fn, alt, 900), '</div>', '']
-    for pair in range(0, len(projects), 2):
-        parts = []
-        for i, p in enumerate(projects[pair:pair + 2]):
-            idx = pair + i + 1
-            parts.append(img("project-%d.svg" % idx, p["name"], "48.5%", p["html_url"]))
-        md += ['<div align="center">', "  " + "&nbsp;&nbsp;".join(parts), '</div>', '']
+    for fn, chunk, w in rows:
+        alt = "projects: " + ", ".join(p["name"] for p in chunk)
+        md += ['<div align="center">', '  ' + img(fn, alt, w), '</div>', '']
     md += ['<div align="center">',
            "  " + "&nbsp;&nbsp;".join(img("social-%d.svg" % (i + 1), b["label"], social_w, b["href"]) for i, b in enumerate(buttons)),
            '</div>', '']
@@ -91,8 +92,8 @@ def main():
 
     offs = {"assets/hero.svg": 0.0, "assets/about.svg": 0.0, "assets/stack.svg": 0.5,
             "assets/stats-langs.svg": 1.0, "assets/streak.svg": 1.5, "assets/projects-header.svg": 2.0}
-    for i in range(len(projects)):
-        offs["assets/project-%d.svg" % (i + 1)] = 2.5 + i * 0.4
+    for k, (fn, _, _) in enumerate(rows):
+        offs["assets/" + fn] = 2.5 + k * 0.4
     for i in range(len(buttons)):
         offs["assets/social-%d.svg" % (i + 1)] = 4.4
     offs["assets/footer.svg"] = 5.0

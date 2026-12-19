@@ -34,7 +34,7 @@ def pick_projects(repos):
 
 
 def img(src, alt, width, href=None):
-    tag = '<img src="assets/%s" alt="%s" width="%d" loading="lazy" />' % (src, esc(alt), width)
+    tag = '<img src="assets/%s" alt="%s" width="%s" loading="lazy" />' % (src, esc(alt), width)
     if href:
         tag = '<a href="%s">%s</a>' % (esc(href), tag)
     return tag
@@ -81,7 +81,7 @@ def main():
         parts = []
         for i, p in enumerate(projects[pair:pair + 2]):
             idx = pair + i + 1
-            parts.append(img("project-%d.svg" % idx, p["name"], 412, p["html_url"]))
+            parts.append(img("project-%d.svg" % idx, p["name"], "48.5%", p["html_url"]))
         md += ['<div align="center">', "  " + "&nbsp;&nbsp;".join(parts), '</div>', '']
     md += ['<div align="center">',
            "  " + "&nbsp;&nbsp;".join(img("social-%d.svg" % (i + 1), b["label"], social_w, b["href"]) for i, b in enumerate(buttons)),

@@ -315,7 +315,8 @@ def build_hero(d):
         lo, hi = 0.0, 1.0
     PX, PY, PS, gap = 30, 40, 300, 1.6
     cell = PS / 42.0
-    for (cx, cy), lum in cells.items():
+    for (cx, cy) in sorted(cells):
+        lum = cells[(cx, cy)]
         lvl = clamp((lum - lo) / (hi - lo), 0, 1)
         if lvl <= 0.02:
             continue
@@ -378,17 +379,19 @@ def build_about(d):
     top0, rh = 78, 44
     H = top0 + len(rows) * rh + 14
     out = [svg_open(W, H, "about — git log --graph"), style(), panel(W, H)]
-    out.insert(1, '<defs><linearGradient id="ln" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient></defs>' % (RED, RED_DIM))
     out.append(sec_head(30, 42, "about", "git log --graph"))
     lx = 38
-    out.append('<rect x="%.1f" y="%d" width="1.8" height="%d" fill="url(#ln)" class="grow" style="animation-delay:.05s"/>' % (lx - 0.9, top0, len(rows) * rh - 6))
+    ms = 14
+    cy0 = top0 + 22
+    cy_last = top0 + (len(rows) - 1) * rh + 22
+    out.append('<rect x="%.2f" y="%d" width="2.2" height="%d" fill="%s" class="grow" style="animation-delay:.05s"/>' % (lx - 1.1, cy0 - 12, cy_last - (cy0 - 12), RED))
     for i, r in enumerate(rows):
         top = top0 + i * rh
         g = ['<g class="row" style="animation-delay:%.2fs">' % (0.1 + i * 0.08)]
         if i == 0:
-            g.append('<rect x="%d" y="%d" width="12" height="12" rx="2" fill="%s" stroke="%s" stroke-width="2"/>' % (lx - 6, top + 16, BG, RED))
+            g.append('<rect x="%d" y="%d" width="%d" height="%d" rx="3" fill="%s" stroke="%s" stroke-width="2.2"/>' % (lx - ms / 2, top + 22 - ms / 2, ms, ms, BG, RED))
         else:
-            g.append('<rect x="%d" y="%d" width="12" height="12" rx="2" fill="%s"/>' % (lx - 6, top + 16, RED))
+            g.append('<rect x="%d" y="%d" width="%d" height="%d" rx="3" fill="%s"/>' % (lx - ms / 2, top + 22 - ms / 2, ms, ms, RED))
         base = top + 27
         g.append(txt(62, base, r["hash"], 15, "#e6e6ea", 700))
         cur = 62 + len(r["hash"]) * 9.0 + 9

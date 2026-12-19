@@ -135,10 +135,13 @@ def wrap(s, width, size):
     return lines
 
 
-def build_project_card(repo, index):
+CARD_W, CARD_GAP = 412, 8
+CARD_DEFS = '<defs><linearGradient id="cbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c0c0f"/><stop offset="1" stop-color="#08080a"/></linearGradient></defs>'
+
+
+def _project_body(repo, index):
     W, H = 412, 144
-    out = [svg_open(W, H, "project " + repo["name"]), style(), panel(W, H, 8)]
-    out.insert(2, '<defs><linearGradient id="cbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c0c0f"/><stop offset="1" stop-color="#08080a"/></linearGradient></defs>')
+    out = []
     out.append('<rect x="0.5" y="0.5" width="%d" height="%d" rx="8" fill="url(#cbg)" stroke="#1a1a1f"/>' % (W - 1, H - 1))
     g = ['<g class="up" style="animation-delay:%.2fs">' % (0.1 + index * 0.09)]
     g.append('<g transform="translate(18,17) scale(0.875)" fill="none" stroke="#8b8b92" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2.5A1.5 1.5 0 0 1 3.5 1h7.3a1.5 1.5 0 0 1 1.5 1.5V9"/><path d="M2 2.5v9A1.5 1.5 0 0 0 3.5 13H6"/><path d="M2.8 3.2h8.2"/><circle cx="11" cy="12" r="2"/><path d="M11 14v1"/></g>')
@@ -169,6 +172,20 @@ def build_project_card(repo, index):
         tx += 13 + len(t) * 6.6 + 13
     g.append("</g>")
     out.append("".join(g))
+    return "".join(out)
+
+
+def build_project_card(repo, index):
+    W, H = 412, 144
+    return svg_open(W, H, "project " + repo["name"]) + style() + CARD_DEFS + _project_body(repo, index) + "</svg>"
+
+
+def build_projects_row(items):
+    W, H = CARD_W * len(items) + CARD_GAP * (len(items) - 1), 144
+    label = "projects: " + ", ".join(r["name"] for _, r in items)
+    out = [svg_open(W, H, label), style(), CARD_DEFS]
+    for k, (i, r) in enumerate(items):
+        out.append('<g transform="translate(%d,0)">%s</g>' % (k * (CARD_W + CARD_GAP), _project_body(r, i)))
     out.append("</svg>")
     return "".join(out)
 

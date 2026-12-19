@@ -34,7 +34,7 @@ DEV = {
     "PowerShell": ("powershell/powershell-original", "PS"),
 }
 DEMO = ["JavaScript", "TypeScript", "React", "Next.js", "Node.js", "Python", "GSAP", "Three.js", "Vite", "Tailwind", "Postgres", "Docker", "Figma", "Git", "Vercel", "HTML"]
-DEMO_SLUG = {"React": "react/react-original", "Next.js": "nextjs/nextjs-original", "Node.js": "nodejs/nodejs-original", "GSAP": "greensock/greensock-original", "Three.js": "threejs/threejs-original", "Vite": "vitejs/vitejs-original", "Tailwind": "tailwindcss/tailwindcss-original", "Postgres": "postgresql/postgresql-original", "Figma": "figma/figma-original", "Git": "git/git-original", "Vercel": "vercel/vercel-original"}
+DEMO_SLUG = {"React": "react/react-original", "Next.js": "nextjs/nextjs-original", "Node.js": "nodejs/nodejs-original", "Docker": "docker/docker-original", "GSAP": "greensock/greensock-original", "Three.js": "threejs/threejs-original", "Vite": "vitejs/vitejs-original", "Tailwind": "tailwindcss/tailwindcss-original", "Postgres": "postgresql/postgresql-original", "Figma": "figma/figma-original", "Git": "git/git-original", "Vercel": "vercel/vercel-original"}
 DEMO_FB = {"React": "Re", "Next.js": "Nx", "Node.js": "No", "GSAP": "GS", "Three.js": "3j", "Vite": "Vi", "Tailwind": "Tw", "Postgres": "Pg", "Figma": "Fi", "Git": "Gi", "Vercel": "Vc"}
 
 
@@ -105,6 +105,13 @@ KEYS = "".join([
     _kf("up", "opacity:0;transform:translateY(8px)", "opacity:1;transform:translateY(0px)", 0.55, "ease"),
     _kf("fade", "opacity:0", "opacity:1", 0.5, "ease"),
     _kf("grow", "transform:scaleY(0)", "transform:scaleY(1)", 0.9, "cubic-bezier(.3,.7,.3,1)"),
+] + [
+    "@keyframes popH{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}",
+    "@keyframes lockH{from{opacity:.25;transform:translate(var(--dx,0px),var(--dy,0px)) scale(.35)}to{opacity:1;transform:translate(0px,0px) scale(1)}}",
+    "@keyframes rowinH{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:translateX(0px)}}",
+    "@keyframes upH{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0px)}}",
+    "@keyframes fadeH{from{opacity:0}to{opacity:1}}",
+    "@keyframes growH{from{transform:scaleY(0)}to{transform:scaleY(1)}}",
 ])
 MOTION = """
 text{font-family:%s}
@@ -115,6 +122,14 @@ text{font-family:%s}
 .up{animation:up %ss both infinite}
 .fade{animation:fade %ss both infinite}
 .grow{animation:grow %ss both infinite;transform-box:fill-box;transform-origin:50%% 0%%}
+svg:hover{--ph:0s!important}
+svg:hover .p{animation-name:popH;animation-duration:.48s;animation-timing-function:cubic-bezier(.2,.8,.25,1);animation-iteration-count:1}
+svg:hover .n{animation-name:lockH;animation-duration:.62s;animation-timing-function:cubic-bezier(.2,.8,.25,1);animation-iteration-count:1}
+svg:hover .t{animation-name:popH;animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.8,.25,1);animation-iteration-count:1}
+svg:hover .row{animation-name:rowinH;animation-duration:.45s;animation-timing-function:cubic-bezier(.2,.8,.25,1);animation-iteration-count:1}
+svg:hover .up{animation-name:upH;animation-duration:.55s;animation-timing-function:ease;animation-iteration-count:1}
+svg:hover .fade{animation-name:fadeH;animation-duration:.5s;animation-timing-function:ease;animation-iteration-count:1}
+svg:hover .grow{animation-name:growH;animation-duration:.9s;animation-timing-function:cubic-bezier(.3,.7,.3,1);animation-iteration-count:1}
 %s
 .inv{filter:invert(1) brightness(1.4)}
 %s
@@ -342,12 +357,11 @@ def build_hero(d):
     rsize = 17
     if len(role) * rsize * 0.6 > 484:
         rsize = max(10, int(484 / (len(role) * 0.6)))
-    out.append('<rect x="370" y="296" width="7" height="7" fill="%s" class="up" style="animation-delay:1.35s"/>' % RED)
-    out.append(txt(388, 306.5, role, rsize, "#f1f1f3", 700, cls="up", st="animation-delay:1.35s"))
+    out.append(txt(370, 306.5, role, rsize, "#f1f1f3", 700, cls="up", st="animation-delay:1.35s"))
     if loc:
         loc_short = loc if len(loc) <= 54 else loc[:53].rstrip() + "…"
-        out.append('<rect x="370" y="331" width="6" height="6" fill="%s" opacity=".9" class="up" style="animation-delay:1.5s"/>' % RED)
-        out.append(txt(387, 339.5, loc_short, 13, MUTED, cls="up", st="animation-delay:1.5s"))
+        out.append('<rect x="370" y="331" width="7" height="7" fill="%s" class="up" style="animation-delay:1.5s"/>' % RED)
+        out.append(txt(386, 339.5, loc_short, 13.5, "#e8e8ec", 700, cls="up", st="animation-delay:1.5s"))
     out.append("</svg>")
     return "".join(out)
 
@@ -358,10 +372,10 @@ def build_about(d):
     rows = []
     for i, c in enumerate(commits[:6]):
         msg = c["msg"] or "update"
-        if len(msg) > 74:
-            msg = msg[:73].rstrip() + "…"
+        if len(msg) > 66:
+            msg = msg[:65].rstrip() + "…"
         rows.append({"hash": (c["sha"] or "")[:7], "head": i == 0, "msg": msg, "date": rel_date(c["date"])})
-    top0, rh = 80, 32
+    top0, rh = 78, 44
     H = top0 + len(rows) * rh + 14
     out = [svg_open(W, H, "about — git log --graph"), style(), panel(W, H)]
     out.insert(1, '<defs><linearGradient id="ln" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient></defs>' % (RED, RED_DIM))
@@ -372,20 +386,18 @@ def build_about(d):
         top = top0 + i * rh
         g = ['<g class="row" style="animation-delay:%.2fs">' % (0.1 + i * 0.08)]
         if i == 0:
-            g.append('<rect x="%d" y="%d" width="12" height="12" fill="%s" stroke="%s" stroke-width="2"/>' % (lx - 6, top + 4, BG, RED))
+            g.append('<rect x="%d" y="%d" width="12" height="12" rx="2" fill="%s" stroke="%s" stroke-width="2"/>' % (lx - 6, top + 16, BG, RED))
         else:
-            g.append('<rect x="%d" y="%d" width="12" height="12" fill="%s"/>' % (lx - 6, top + 4, RED))
-        base = top + 20
-        g.append(txt(62, base, r["hash"], 13.5, "#e3e3e6", 700))
-        cur = 62 + len(r["hash"]) * 8.1 + 8
+            g.append('<rect x="%d" y="%d" width="12" height="12" rx="2" fill="%s"/>' % (lx - 6, top + 16, RED))
+        base = top + 27
+        g.append(txt(62, base, r["hash"], 15, "#e6e6ea", 700))
+        cur = 62 + len(r["hash"]) * 9.0 + 9
         if r["head"]:
-            label = "HEAD \u2192 main"
-            bw = len(label) * 6.6 + 14
-            g.append('<rect x="%.1f" y="%d" width="%.1f" height="17" rx="3" fill="rgba(255,42,51,0.12)" stroke="rgba(255,42,51,0.32)"/>' % (cur, top + 6, bw))
-            g.append(txt(cur + 7, top + 18.5, label, 11, RED, 700))
-            cur += bw + 7
-        g.append(txt(cur, base, r["msg"], 13.5, "#c6c6cb"))
-        g.append(txt(W - 30, base - 1, r["date"], 11.5, FAINT, anchor="end"))
+            label = "(HEAD \u2192 main)"
+            g.append(txt(cur, base, label, 13.5, RED, 700))
+            cur += len(label) * 8.1 + 9
+        g.append(txt(cur, base, r["msg"], 14.5, "#e4e4e8", 600))
+        g.append(txt(W - 30, base - 1, r["date"], 12, FAINT, anchor="end"))
         g.append("</g>")
         out.append("".join(g))
     out.append("</svg>")
@@ -415,7 +427,7 @@ def stack_tiles(repos):
         dv = DEV.get(nm)
         slug = dv[0] if dv else DEMO_SLUG.get(nm, "")
         fb = dv[1] if dv else DEMO_FB.get(nm, nm[:2].upper())
-        tiles.append({"n": nm, "s": slug, "fb": fb, "inv": nm == "Next.js"})
+        tiles.append({"n": nm, "s": slug, "fb": fb, "inv": nm in ("Next.js", "Vercel")})
     return tiles[:16]
 
 
@@ -434,17 +446,16 @@ def build_stack(d):
         y = top0 + row * (th + 12)
         cx = x + tw / 2
         g = ['<g class="t" style="animation-delay:%.2fs">' % (0.1 + i * 0.035)]
-        g.append('<rect x="%.1f" y="%d" width="%.1f" height="%d" rx="7" fill="%s" stroke="%s"/>' % (x, y, tw, th, PANEL, LINE))
         inner, vb = (None, "0 0 128 128")
         if t["s"]:
             inner, vb = devicon(t["s"], "i%d-" % i)
         if inner:
             inv = ' class="inv"' if t.get("inv") else ""
-            g.append('<svg x="%.1f" y="%d" width="34" height="34" viewBox="%s"%s>%s</svg>' % (cx - 17, y + 16, vb, inv, inner))
+            g.append('<svg x="%.1f" y="%d" width="44" height="44" viewBox="%s"%s>%s</svg>' % (cx - 22, y + 14, vb, inv, inner))
         else:
-            g.append('<rect x="%.1f" y="%d" width="28" height="28" rx="4" fill="#1b1114" stroke="rgba(255,42,51,0.35)"/>' % (cx - 14, y + 19))
-            g.append(txt(cx, y + 37.5, t["fb"], 10, RED, 700, anchor="middle"))
-        g.append(txt(cx, y + th - 14, t["n"], 11, "#a9a9af", anchor="middle"))
+            g.append('<rect x="%.1f" y="%d" width="36" height="36" rx="5" fill="#1b1114" stroke="rgba(255,42,51,0.35)"/>' % (cx - 18, y + 18))
+            g.append(txt(cx, y + 41.5, t["fb"], 12, RED, 700, anchor="middle"))
+        g.append(txt(cx, y + th - 12, t["n"], 12.5, "#e6e6ea", 700, anchor="middle"))
         g.append("</g>")
         out.append("".join(g))
     out.append("</svg>")

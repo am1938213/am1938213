@@ -35,13 +35,18 @@ def build_stats_langs(d):
     out.append(sec_head(30, 42, "stats"))
     base = 256
     for i, (label, val) in enumerate(stats):
-        cx = 30 + 400 / 5 * (i + 0.5)
-        segs = max(2, round(15 * math.sqrt(val / maxv)))
-        top = base - (segs * 8 + (segs - 1) * 3)
-        out.append(txt(cx, top - 11, "{:,}".format(val), 19, "#fdfdff", 700, anchor="middle", cls="up", st="animation-delay:%.2fs" % (0.05 + i * 0.06)))
+        cx = 32 + 396 / 5 * (i + 0.5)
+        segs = max(2, round(12 * math.sqrt(val / maxv)))
+        top = base - (segs * 11 + (segs - 1) * 4)
+        out.append(txt(cx, top - 12, "{:,}".format(val), 19, "#fdfdff", 700, anchor="middle", cls="up", st="animation-delay:%.2fs" % (0.05 + i * 0.06)))
         for j in range(segs):
-            out.append('<rect x="%.1f" y="%d" width="44" height="8" rx="1" fill="url(#bar)" class="p d%d"/>' % (cx - 22, base - (j + 1) * 8 - j * 3, bucket(0.14 + j * 0.05 + i * 0.04)))
-        out.append(txt(cx, 280, label, 10, MUTED, anchor="middle", cls="up", st="animation-delay:.28s"))
+            if j == segs - 1:
+                fill = "#ff5c64"
+            else:
+                k = (segs - 2 - j) / float(segs - 2) if segs > 2 else 0.0
+                fill = "#%02x%02x%02x" % (round(242 - 86 * k), round(38 - 18 * k), round(47 - 19 * k))
+            out.append('<rect x="%.1f" y="%d" width="58" height="11" rx="1" fill="%s" class="p d%d"/>' % (cx - 29, base - (j + 1) * 11 - j * 4, fill, bucket(0.14 + j * 0.05 + i * 0.05)))
+        out.append(txt(cx, 280, label, 10.5, "#a8a8ae", anchor="middle", cls="up", st="animation-delay:.28s"))
     lx = 480
     out.append(sec_head(lx, 42, "languages"))
     langs = lang_data(repos)
@@ -96,18 +101,20 @@ def build_streak(d):
     sx = 672
     def plural(n):
         return "%d day" % n if n == 1 else "%d days" % n
-    out.append(txt(sx, 108, "{:,}".format(total), 25, RED, 800, cls="up", st="animation-delay:.08s"))
+    out.append(txt(sx, 108, "{:,}".format(total), 26, RED, 800, cls="up", st="animation-delay:.08s"))
     out.append(txt(sx, 126, "contributions this year", 10.5, "#b3b3b9", cls="up", st="animation-delay:.08s"))
-    out.append(txt(sx, 180, plural(cur), 25, RED, 800, cls="up", st="animation-delay:.16s"))
-    out.append(txt(sx, 198, "current streak", 10.5, "#b3b3b9", cls="up", st="animation-delay:.16s"))
+    out.append(txt(sx, 182, plural(cur), 26, "#f4f4f6", 800, cls="up", st="animation-delay:.16s"))
+    lab = "current streak"
+    out.append(txt(sx, 200, lab, 10.5, "#b3b3b9", cls="up", st="animation-delay:.16s"))
     r1 = range_label(ds, cs0, ce) if cur else ""
     if r1:
-        out.append(txt(sx, 212, r1, 10, FAINT, cls="up", st="animation-delay:.16s"))
-    out.append(txt(sx, 252, plural(best), 25, RED, 800, cls="up", st="animation-delay:.24s"))
-    out.append(txt(sx, 270, "longest streak", 10.5, "#b3b3b9", cls="up", st="animation-delay:.24s"))
+        out.append(txt(sx + len(lab) * 6.4 + 9, 200, r1, 10.5, FAINT, cls="up", st="animation-delay:.16s"))
+    out.append(txt(sx, 254, plural(best), 26, "#f4f4f6", 800, cls="up", st="animation-delay:.24s"))
+    lab2 = "longest streak"
+    out.append(txt(sx, 272, lab2, 10.5, "#b3b3b9", cls="up", st="animation-delay:.24s"))
     r2 = range_label(ds, bs, be) if best else ""
     if r2:
-        out.append(txt(sx, 284, r2, 10, FAINT, cls="up", st="animation-delay:.24s"))
+        out.append(txt(sx + len(lab2) * 6.4 + 9, 272, r2, 10.5, FAINT, cls="up", st="animation-delay:.24s"))
     out.append("</svg>")
     return "".join(out)
 
@@ -137,7 +144,7 @@ def build_project_card(repo, index):
     g.append('<g transform="translate(18,17) scale(0.875)" fill="none" stroke="#8b8b92" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2.5A1.5 1.5 0 0 1 3.5 1h7.3a1.5 1.5 0 0 1 1.5 1.5V9"/><path d="M2 2.5v9A1.5 1.5 0 0 0 3.5 13H6"/><path d="M2.8 3.2h8.2"/><circle cx="11" cy="12" r="2"/><path d="M11 14v1"/></g>')
     title = repo["name"]
     if len(title) > 26:
-        title = title[:25] + "\u2026"
+        title = title[:25] + "…"
     g.append(txt(40, 32, title, 15, RED, 700))
     bx = 40 + len(title) * 9 + 9
     g.append('<rect x="%.1f" y="19" width="46" height="16" rx="8" fill="none" stroke="#2b2b32"/>' % bx)
@@ -150,7 +157,7 @@ def build_project_card(repo, index):
     if len(lines) > 2:
         lines = lines[:2]
     if " ".join(lines) != desc:
-        lines[-1] = lines[-1][:-1].rstrip() + "\u2026" if len(lines[-1]) > 2 else lines[-1] + "\u2026"
+        lines[-1] = lines[-1][:-1].rstrip() + "…" if len(lines[-1]) > 2 else lines[-1] + "…"
     g.append(txt(19, 64, lines[0], 12.5, "#b0b0b6"))
     if len(lines) > 1:
         g.append(txt(19, 82, lines[1], 12.5, "#b0b0b6"))
@@ -175,14 +182,13 @@ ICONS = {
 
 
 def build_socials(buttons):
-    bw, bh = 200, 46
+    bw, bh = 210, 46
     cards = []
     for b in buttons:
         out = [svg_open(bw, bh, b["label"]), style(False)]
-        out.append('<rect x="0.5" y="0.5" width="%d" height="%d" rx="8" fill="#0a0a0c" stroke="#17171b"/>' % (bw - 1, bh - 1))
-        sx = (bw - (16 + 9 + len(b["label"]) * 7.5)) / 2
-        out.append('<g transform="translate(%.1f,15) scale(0.6667)">%s</g>' % (sx, ICONS[b["icon"]]))
-        out.append(txt(sx + 25, 28.5, b["label"], 12.5, "#d9d9de", 600))
+        sx = (bw - (22 + 9 + len(b["label"]) * 8.6)) / 2
+        out.append('<g transform="translate(%.1f,12) scale(0.9167)">%s</g>' % (sx, ICONS[b["icon"]]))
+        out.append(txt(sx + 31, 29.5, b["label"], 14, "#e6e6ea", 700))
         out.append("</svg>")
         cards.append("".join(out))
     return cards, bw
@@ -200,9 +206,9 @@ def build_footer(d):
     W, H = 900, 120
     total = (d["contrib"].get("total") or {}).get("lastYear", 0)
     out = [svg_open(W, H, "git push origin main"), style(), panel(W, H)]
-    out.append('<rect x="30" y="22" width="9" height="9" fill="%s"/>' % RED)
-    out.append(txt(49, 32, "git push", 15, "#f4f4f6", 700))
-    out.append(txt(49 + len("git push") * 9 + 8, 31.4, "origin main", 12.5, FAINT))
+    out.append(txt(30, 33, "$", 15, RED, 700))
+    out.append(txt(49, 33, "git push", 15, "#f4f4f6", 700))
+    out.append(txt(49 + len("git push") * 9 + 9, 33, "origin main", 15, "#d2d2d7", 700))
     out.append(txt(30, 58, "Writing objects: 100%% (%s/%s), done." % ("{:,}".format(total), "{:,}".format(total)), 12.5, "#c6c6cb", cls="up", st="animation-delay:.08s"))
     out.append(txt(W - 30, 58, "Everything up-to-date", 11.5, RED, anchor="end", cls="up", st="animation-delay:.16s"))
     n = 44

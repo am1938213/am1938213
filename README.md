@@ -23,11 +23,11 @@
 </div>
 
 <div align="center">
-  <a href="https://github.com/am1938213/mari-birthday"><img src="assets/project-1.svg" alt="mari-birthday" width="48.5%" loading="lazy" /></a>&nbsp;&nbsp;<a href="https://github.com/am1938213/National-training-programme-V2"><img src="assets/project-2.svg" alt="National-training-programme-V2" width="48.5%" loading="lazy" /></a>
+  <img src="assets/projects-row-1.svg" alt="projects: mari-birthday, National-training-programme-V2" width="832" loading="lazy" />
 </div>
 
 <div align="center">
-  <a href="https://github.com/am1938213/Eid-al-Adha-V1"><img src="assets/project-3.svg" alt="Eid-al-Adha-V1" width="48.5%" loading="lazy" /></a>&nbsp;&nbsp;<a href="https://github.com/am1938213/National-training-programme-V1"><img src="assets/project-4.svg" alt="National-training-programme-V1" width="48.5%" loading="lazy" /></a>
+  <img src="assets/projects-row-2.svg" alt="projects: Eid-al-Adha-V1, National-training-programme-V1" width="832" loading="lazy" />
 </div>
 
 <div align="center">

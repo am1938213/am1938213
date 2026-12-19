@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Builds the profile README cards (assets/*.svg) and README.md from the GitHub account."""
+import re
 import sys
-from cards import ASSETS, PINNED, ROOT, SOCIALS, U, build_about, build_hero, build_stack, esc, get_data
+from cards import ASSETS, CYCLE, PINNED, ROOT, SOCIALS, U, build_about, build_hero, build_stack, esc, get_data
 from cards2 import build_footer, build_project_card, build_projects_header, build_socials, build_stats_langs, build_streak
 
 
@@ -39,6 +40,13 @@ def img(src, alt, width, href=None):
     return tag
 
 
+def apply_phase(svg, off):
+    svg = re.sub(r'animation-delay:(-?[0-9.]+)s', lambda m: 'animation-delay:calc(%ss + var(--ph,0s))' % m.group(1), svg)
+    if off:
+        svg = svg.replace('<svg ', '<svg style="--ph:%ss" ' % round(off - CYCLE, 2), 1)
+    return svg
+
+
 def main():
     ASSETS.mkdir(exist_ok=True)
     d = get_data()
@@ -65,9 +73,9 @@ def main():
     md = ['<div align="center">',
           '  ' + img("hero.svg", "portrait and name made of contribution squares", 900),
           '</div>', '']
-    for fn, alt in (("about.svg", "about \u2014 git log --graph"), ("stack.svg", "stack"),
+    for fn, alt in (("about.svg", "about — git log --graph"), ("stack.svg", "stack"),
                     ("stats-langs.svg", "stats and languages"), ("streak.svg", "contributions and streak"),
-                    ("projects-header.svg", "projects \u2014 gh repo list --pinned")):
+                    ("projects-header.svg", "projects — gh repo list --pinned")):
         md += ['<div align="center">', '  ' + img(fn, alt, 900), '</div>', '']
     for pair in range(0, len(projects), 2):
         parts = []
@@ -80,6 +88,17 @@ def main():
            '</div>', '']
     md += ['<div align="center">', '  ' + img("footer.svg", "git push origin main", 900), '</div>', '']
     files["README.md"] = "\n".join(md).rstrip() + "\n"
+
+    offs = {"assets/hero.svg": 0.0, "assets/about.svg": 0.0, "assets/stack.svg": 0.5,
+            "assets/stats-langs.svg": 1.0, "assets/streak.svg": 1.5, "assets/projects-header.svg": 2.0}
+    for i in range(len(projects)):
+        offs["assets/project-%d.svg" % (i + 1)] = 2.5 + i * 0.4
+    for i in range(len(buttons)):
+        offs["assets/social-%d.svg" % (i + 1)] = 4.4
+    offs["assets/footer.svg"] = 5.0
+    for rel in list(files):
+        if rel.endswith(".svg"):
+            files[rel] = apply_phase(files[rel], offs.get(rel, 0.0))
 
     for rel, content in files.items():
         p = ROOT / rel

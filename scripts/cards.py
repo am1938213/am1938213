@@ -83,26 +83,43 @@ def font_ttf():
     return p
 
 
-DELAYS = "\n".join(".d%d{animation-delay:%.2fs}" % (i, i * 0.05) for i in range(41))
+CYCLE = 6.0
+TAIL = 0.4
+
+
+def _pct(t):
+    s = "%.2f" % (t / CYCLE * 100.0)
+    return s.rstrip("0").rstrip(".")
+
+
+def _kf(name, frm, to, dur, ease):
+    return "@keyframes %s{0%%{%s;animation-timing-function:%s}%s%%{%s}%s%%{%s;animation-timing-function:ease-out}100%%{%s;opacity:0}}" % (
+        name, frm, ease, _pct(dur), to, _pct(CYCLE - TAIL), to, to)
+
+
+DELAYS = "\n".join(".d%d{animation-delay:calc(%.2fs + var(--ph,0s))}" % (i, i * 0.05) for i in range(41))
+KEYS = "".join([
+    _kf("pop", "opacity:0;transform:scale(.2)", "opacity:1;transform:scale(1)", 0.48, "cubic-bezier(.2,.8,.25,1)"),
+    _kf("lock", "opacity:.25;transform:translate(var(--dx,0px),var(--dy,0px)) scale(.35)", "opacity:1;transform:translate(0px,0px) scale(1)", 0.62, "cubic-bezier(.2,.8,.25,1)"),
+    _kf("rowin", "opacity:0;transform:translateX(-14px)", "opacity:1;transform:translateX(0px)", 0.45, "cubic-bezier(.2,.8,.25,1)"),
+    _kf("up", "opacity:0;transform:translateY(8px)", "opacity:1;transform:translateY(0px)", 0.55, "ease"),
+    _kf("fade", "opacity:0", "opacity:1", 0.5, "ease"),
+    _kf("grow", "transform:scaleY(0)", "transform:scaleY(1)", 0.9, "cubic-bezier(.3,.7,.3,1)"),
+])
 MOTION = """
 text{font-family:%s}
-.p{animation:pop .48s cubic-bezier(.2,.8,.25,1) both}
-.n{animation:lock .62s cubic-bezier(.2,.8,.25,1) both;transform-box:fill-box;transform-origin:50%% 50%%}
-.t{animation:pop .5s cubic-bezier(.2,.8,.25,1) both;transform-box:fill-box;transform-origin:50%% 50%%}
-.row{animation:rowin .45s cubic-bezier(.2,.8,.25,1) both}
-.up{animation:up .55s ease both}
-.fade{animation:fade .5s ease both}
-.grow{animation:grow .9s cubic-bezier(.3,.7,.3,1) both;transform-box:fill-box;transform-origin:50%% 0%%}
-@keyframes pop{from{opacity:0;transform:scale(.2)}}
-@keyframes lock{from{opacity:.25;transform:translate(var(--dx,0px),var(--dy,0px)) scale(.35)}}
-@keyframes rowin{from{opacity:0;transform:translateX(-14px)}}
-@keyframes up{from{opacity:0;transform:translateY(8px)}}
-@keyframes fade{from{opacity:0}}
-@keyframes grow{from{transform:scaleY(0)}}
+.p{animation:pop %ss both infinite}
+.n{animation:lock %ss both infinite;transform-box:fill-box;transform-origin:50%% 50%%}
+.t{animation:pop %ss both infinite;transform-box:fill-box;transform-origin:50%% 50%%}
+.row{animation:rowin %ss both infinite}
+.up{animation:up %ss both infinite}
+.fade{animation:fade %ss both infinite}
+.grow{animation:grow %ss both infinite;transform-box:fill-box;transform-origin:50%% 0%%}
+%s
 .inv{filter:invert(1) brightness(1.4)}
 %s
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
-""" % (FONT, DELAYS)
+""" % (FONT, CYCLE, CYCLE, CYCLE, CYCLE, CYCLE, CYCLE, CYCLE, KEYS, DELAYS)
 
 
 def style(font=True):
@@ -254,7 +271,7 @@ def build_hero(d):
     role = ROLE
     loc = LOCATION
     rnd = random.Random(1337)
-    out = [svg_open(W, H, name + " \u2014 portrait and name made of squares"), style(), panel(W, H)]
+    out = [svg_open(W, H, name + " — portrait and name made of squares"), style(), panel(W, H)]
     out.append('<defs><radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff2a33" stop-opacity=".22"/><stop offset="1" stop-color="#ff2a33" stop-opacity="0"/></radialGradient></defs>')
     out.append('<ellipse cx="180" cy="190" rx="170" ry="160" fill="url(#glow)"/>')
     img = Image.open(io.BytesIO(avatar)).convert("RGB")
@@ -328,7 +345,7 @@ def build_hero(d):
     out.append('<rect x="370" y="296" width="7" height="7" fill="%s" class="up" style="animation-delay:1.35s"/>' % RED)
     out.append(txt(388, 306.5, role, rsize, "#f1f1f3", 700, cls="up", st="animation-delay:1.35s"))
     if loc:
-        loc_short = loc if len(loc) <= 54 else loc[:53].rstrip() + "\u2026"
+        loc_short = loc if len(loc) <= 54 else loc[:53].rstrip() + "…"
         out.append('<rect x="370" y="331" width="6" height="6" fill="%s" opacity=".9" class="up" style="animation-delay:1.5s"/>' % RED)
         out.append(txt(387, 339.5, loc_short, 13, MUTED, cls="up", st="animation-delay:1.5s"))
     out.append("</svg>")
@@ -342,11 +359,11 @@ def build_about(d):
     for i, c in enumerate(commits[:6]):
         msg = c["msg"] or "update"
         if len(msg) > 74:
-            msg = msg[:73].rstrip() + "\u2026"
+            msg = msg[:73].rstrip() + "…"
         rows.append({"hash": (c["sha"] or "")[:7], "head": i == 0, "msg": msg, "date": rel_date(c["date"])})
     top0, rh = 80, 32
     H = top0 + len(rows) * rh + 14
-    out = [svg_open(W, H, "about \u2014 git log --graph"), style(), panel(W, H)]
+    out = [svg_open(W, H, "about — git log --graph"), style(), panel(W, H)]
     out.insert(1, '<defs><linearGradient id="ln" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient></defs>' % (RED, RED_DIM))
     out.append(sec_head(30, 42, "about", "git log --graph"))
     lx = 38

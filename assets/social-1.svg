@@ -1,59 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="200" height="46" viewBox="0 0 200 46" role="img" aria-label="Instagram"><style>
+<svg style="--ph:-1.6s" xmlns="http://www.w3.org/2000/svg" width="200" height="46" viewBox="0 0 200 46" role="img" aria-label="Instagram"><style>
 text{font-family:'JetBrains Mono','JBM',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.p{animation:pop .48s cubic-bezier(.2,.8,.25,1) both}
-.n{animation:lock .62s cubic-bezier(.2,.8,.25,1) both;transform-box:fill-box;transform-origin:50% 50%}
-.t{animation:pop .5s cubic-bezier(.2,.8,.25,1) both;transform-box:fill-box;transform-origin:50% 50%}
-.row{animation:rowin .45s cubic-bezier(.2,.8,.25,1) both}
-.up{animation:up .55s ease both}
-.fade{animation:fade .5s ease both}
-.grow{animation:grow .9s cubic-bezier(.3,.7,.3,1) both;transform-box:fill-box;transform-origin:50% 0%}
-@keyframes pop{from{opacity:0;transform:scale(.2)}}
-@keyframes lock{from{opacity:.25;transform:translate(var(--dx,0px),var(--dy,0px)) scale(.35)}}
-@keyframes rowin{from{opacity:0;transform:translateX(-14px)}}
-@keyframes up{from{opacity:0;transform:translateY(8px)}}
-@keyframes fade{from{opacity:0}}
-@keyframes grow{from{transform:scaleY(0)}}
+.p{animation:pop 6.0s both infinite}
+.n{animation:lock 6.0s both infinite;transform-box:fill-box;transform-origin:50% 50%}
+.t{animation:pop 6.0s both infinite;transform-box:fill-box;transform-origin:50% 50%}
+.row{animation:rowin 6.0s both infinite}
+.up{animation:up 6.0s both infinite}
+.fade{animation:fade 6.0s both infinite}
+.grow{animation:grow 6.0s both infinite;transform-box:fill-box;transform-origin:50% 0%}
+@keyframes pop{0%{opacity:0;transform:scale(.2);animation-timing-function:cubic-bezier(.2,.8,.25,1)}8%{opacity:1;transform:scale(1)}93.33%{opacity:1;transform:scale(1);animation-timing-function:ease-out}100%{opacity:1;transform:scale(1);opacity:0}}@keyframes lock{0%{opacity:.25;transform:translate(var(--dx,0px),var(--dy,0px)) scale(.35);animation-timing-function:cubic-bezier(.2,.8,.25,1)}10.33%{opacity:1;transform:translate(0px,0px) scale(1)}93.33%{opacity:1;transform:translate(0px,0px) scale(1);animation-timing-function:ease-out}100%{opacity:1;transform:translate(0px,0px) scale(1);opacity:0}}@keyframes rowin{0%{opacity:0;transform:translateX(-14px);animation-timing-function:cubic-bezier(.2,.8,.25,1)}7.5%{opacity:1;transform:translateX(0px)}93.33%{opacity:1;transform:translateX(0px);animation-timing-function:ease-out}100%{opacity:1;transform:translateX(0px);opacity:0}}@keyframes up{0%{opacity:0;transform:translateY(8px);animation-timing-function:ease}9.17%{opacity:1;transform:translateY(0px)}93.33%{opacity:1;transform:translateY(0px);animation-timing-function:ease-out}100%{opacity:1;transform:translateY(0px);opacity:0}}@keyframes fade{0%{opacity:0;animation-timing-function:ease}8.33%{opacity:1}93.33%{opacity:1;animation-timing-function:ease-out}100%{opacity:1;opacity:0}}@keyframes grow{0%{transform:scaleY(0);animation-timing-function:cubic-bezier(.3,.7,.3,1)}15%{transform:scaleY(1)}93.33%{transform:scaleY(1);animation-timing-function:ease-out}100%{transform:scaleY(1);opacity:0}}
 .inv{filter:invert(1) brightness(1.4)}
-.d0{animation-delay:0.00s}
-.d1{animation-delay:0.05s}
-.d2{animation-delay:0.10s}
-.d3{animation-delay:0.15s}
-.d4{animation-delay:0.20s}
-.d5{animation-delay:0.25s}
-.d6{animation-delay:0.30s}
-.d7{animation-delay:0.35s}
-.d8{animation-delay:0.40s}
-.d9{animation-delay:0.45s}
-.d10{animation-delay:0.50s}
-.d11{animation-delay:0.55s}
-.d12{animation-delay:0.60s}
-.d13{animation-delay:0.65s}
-.d14{animation-delay:0.70s}
-.d15{animation-delay:0.75s}
-.d16{animation-delay:0.80s}
-.d17{animation-delay:0.85s}
-.d18{animation-delay:0.90s}
-.d19{animation-delay:0.95s}
-.d20{animation-delay:1.00s}
-.d21{animation-delay:1.05s}
-.d22{animation-delay:1.10s}
-.d23{animation-delay:1.15s}
-.d24{animation-delay:1.20s}
-.d25{animation-delay:1.25s}
-.d26{animation-delay:1.30s}
-.d27{animation-delay:1.35s}
-.d28{animation-delay:1.40s}
-.d29{animation-delay:1.45s}
-.d30{animation-delay:1.50s}
-.d31{animation-delay:1.55s}
-.d32{animation-delay:1.60s}
-.d33{animation-delay:1.65s}
-.d34{animation-delay:1.70s}
-.d35{animation-delay:1.75s}
-.d36{animation-delay:1.80s}
-.d37{animation-delay:1.85s}
-.d38{animation-delay:1.90s}
-.d39{animation-delay:1.95s}
-.d40{animation-delay:2.00s}
+.d0{animation-delay:calc(0.00s + var(--ph,0s))}
+.d1{animation-delay:calc(0.05s + var(--ph,0s))}
+.d2{animation-delay:calc(0.10s + var(--ph,0s))}
+.d3{animation-delay:calc(0.15s + var(--ph,0s))}
+.d4{animation-delay:calc(0.20s + var(--ph,0s))}
+.d5{animation-delay:calc(0.25s + var(--ph,0s))}
+.d6{animation-delay:calc(0.30s + var(--ph,0s))}
+.d7{animation-delay:calc(0.35s + var(--ph,0s))}
+.d8{animation-delay:calc(0.40s + var(--ph,0s))}
+.d9{animation-delay:calc(0.45s + var(--ph,0s))}
+.d10{animation-delay:calc(0.50s + var(--ph,0s))}
+.d11{animation-delay:calc(0.55s + var(--ph,0s))}
+.d12{animation-delay:calc(0.60s + var(--ph,0s))}
+.d13{animation-delay:calc(0.65s + var(--ph,0s))}
+.d14{animation-delay:calc(0.70s + var(--ph,0s))}
+.d15{animation-delay:calc(0.75s + var(--ph,0s))}
+.d16{animation-delay:calc(0.80s + var(--ph,0s))}
+.d17{animation-delay:calc(0.85s + var(--ph,0s))}
+.d18{animation-delay:calc(0.90s + var(--ph,0s))}
+.d19{animation-delay:calc(0.95s + var(--ph,0s))}
+.d20{animation-delay:calc(1.00s + var(--ph,0s))}
+.d21{animation-delay:calc(1.05s + var(--ph,0s))}
+.d22{animation-delay:calc(1.10s + var(--ph,0s))}
+.d23{animation-delay:calc(1.15s + var(--ph,0s))}
+.d24{animation-delay:calc(1.20s + var(--ph,0s))}
+.d25{animation-delay:calc(1.25s + var(--ph,0s))}
+.d26{animation-delay:calc(1.30s + var(--ph,0s))}
+.d27{animation-delay:calc(1.35s + var(--ph,0s))}
+.d28{animation-delay:calc(1.40s + var(--ph,0s))}
+.d29{animation-delay:calc(1.45s + var(--ph,0s))}
+.d30{animation-delay:calc(1.50s + var(--ph,0s))}
+.d31{animation-delay:calc(1.55s + var(--ph,0s))}
+.d32{animation-delay:calc(1.60s + var(--ph,0s))}
+.d33{animation-delay:calc(1.65s + var(--ph,0s))}
+.d34{animation-delay:calc(1.70s + var(--ph,0s))}
+.d35{animation-delay:calc(1.75s + var(--ph,0s))}
+.d36{animation-delay:calc(1.80s + var(--ph,0s))}
+.d37{animation-delay:calc(1.85s + var(--ph,0s))}
+.d38{animation-delay:calc(1.90s + var(--ph,0s))}
+.d39{animation-delay:calc(1.95s + var(--ph,0s))}
+.d40{animation-delay:calc(2.00s + var(--ph,0s))}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style><rect x="0.5" y="0.5" width="199" height="45" rx="8" fill="#0a0a0c" stroke="#17171b"/><g transform="translate(53.8,15) scale(0.6667)"><g fill="none" stroke="#ff3b5c" stroke-width="2"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.6" cy="6.4" r="1.2" fill="#ff3b5c" stroke="none"/></g></g><text x="78.8" y="28.5" font-size="12.5" font-weight="600" fill="#d9d9de" text-anchor="start">Instagram</text></svg>

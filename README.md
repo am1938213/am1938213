@@ -31,7 +31,7 @@
 </div>
 
 <div align="center">
-  <a href="https://instagram.com/neev_builds"><img src="assets/social-1.svg" alt="Instagram" width="200" loading="lazy" /></a>&nbsp;&nbsp;<a href="https://github.com/am1938213"><img src="assets/social-2.svg" alt="GitHub" width="200" loading="lazy" /></a>&nbsp;&nbsp;<a href="https://linkedin.com/in/neevbuilds"><img src="assets/social-3.svg" alt="LinkedIn" width="200" loading="lazy" /></a>&nbsp;&nbsp;<a href="mailto:hello@neevbuilds.com"><img src="assets/social-4.svg" alt="Email" width="200" loading="lazy" /></a>
+  <a href="https://instagram.com/neev_builds"><img src="assets/social-1.svg" alt="Instagram" width="210" loading="lazy" /></a>&nbsp;&nbsp;<a href="https://github.com/am1938213"><img src="assets/social-2.svg" alt="GitHub" width="210" loading="lazy" /></a>&nbsp;&nbsp;<a href="https://linkedin.com/in/neevbuilds"><img src="assets/social-3.svg" alt="LinkedIn" width="210" loading="lazy" /></a>&nbsp;&nbsp;<a href="mailto:hello@neevbuilds.com"><img src="assets/social-4.svg" alt="Email" width="210" loading="lazy" /></a>
 </div>
 
 <div align="center">

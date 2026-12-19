@@ -34,7 +34,7 @@ DEV = {
     "PowerShell": ("powershell/powershell-original", "PS"),
 }
 DEMO = ["JavaScript", "TypeScript", "React", "Next.js", "Node.js", "Python", "GSAP", "Three.js", "Vite", "Tailwind", "Postgres", "Docker", "Figma", "Git", "Vercel", "HTML"]
-DEMO_SLUG = {"React": "react/react-original", "Next.js": "nextjs/nextjs-original", "Node.js": "nodejs/nodejs-original", "Docker": "docker/docker-original", "GSAP": "greensock/greensock-original", "Three.js": "threejs/threejs-original", "Vite": "vitejs/vitejs-original", "Tailwind": "tailwindcss/tailwindcss-original", "Postgres": "postgresql/postgresql-original", "Figma": "figma/figma-original", "Git": "git/git-original", "Vercel": "vercel/vercel-original"}
+DEMO_SLUG = {"React": "react/react-original", "Next.js": "nextjs/nextjs-original", "Node.js": "nodejs/nodejs-original", "Docker": "docker/docker-original", "GSAP": "greensock/greensock-original", "Three.js": "threejs/threejs-original", "Vite": "vitejs/vite-original", "Tailwind": "tailwindcss/tailwindcss-original", "Postgres": "postgresql/postgresql-original", "Figma": "figma/figma-original", "Git": "git/git-original", "Vercel": "vercel/vercel-original"}
 DEMO_FB = {"React": "Re", "Next.js": "Nx", "Node.js": "No", "GSAP": "GS", "Three.js": "3j", "Vite": "Vi", "Tailwind": "Tw", "Postgres": "Pg", "Figma": "Fi", "Git": "Gi", "Vercel": "Vc"}
 
 
@@ -381,14 +381,17 @@ def build_about(d):
     out.insert(1, '<defs><linearGradient id="ln" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient></defs>' % (RED, RED_DIM))
     out.append(sec_head(30, 42, "about", "git log --graph"))
     lx = 38
-    out.append('<rect x="%.1f" y="%d" width="1.8" height="%d" fill="url(#ln)" class="grow" style="animation-delay:.05s"/>' % (lx - 0.9, top0, len(rows) * rh - 6))
+    m = 13
+    y_first = top0 + 16 + m / 2.0
+    y_last = top0 + (len(rows) - 1) * rh + 16 + m / 2.0
+    out.append('<rect x="%.1f" y="%d" width="2.6" height="%d" fill="url(#ln)" class="grow" style="animation-delay:.05s"/>' % (lx - 1.3, y_first - 6.5, y_last - y_first + 13))
     for i, r in enumerate(rows):
         top = top0 + i * rh
         g = ['<g class="row" style="animation-delay:%.2fs">' % (0.1 + i * 0.08)]
         if i == 0:
-            g.append('<rect x="%d" y="%d" width="12" height="12" rx="2" fill="%s" stroke="%s" stroke-width="2"/>' % (lx - 6, top + 16, BG, RED))
+            g.append('<rect x="%.1f" y="%d" width="%d" height="%d" rx="3" fill="%s" stroke="%s" stroke-width="2"/>' % (lx - m / 2.0, top + 16, m, m, BG, RED))
         else:
-            g.append('<rect x="%d" y="%d" width="12" height="12" rx="2" fill="%s"/>' % (lx - 6, top + 16, RED))
+            g.append('<rect x="%.1f" y="%d" width="%d" height="%d" rx="3" fill="%s"/>' % (lx - m / 2.0, top + 16, m, m, RED))
         base = top + 27
         g.append(txt(62, base, r["hash"], 15, "#e6e6ea", 700))
         cur = 62 + len(r["hash"]) * 9.0 + 9

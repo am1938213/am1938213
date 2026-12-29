@@ -51,23 +51,24 @@ def main():
     ASSETS.mkdir(exist_ok=True)
     d = get_data()
     projects = pick_projects(d["repos"])
-    if not projects:
-        print("no public repositories found")
-        return 1
     files = {
         "assets/hero.svg": build_hero(d),
         "assets/about.svg": build_about(d),
         "assets/stack.svg": build_stack(d),
         "assets/stats-langs.svg": build_stats_langs(d),
         "assets/streak.svg": build_streak(d),
-        "assets/projects-header.svg": build_projects_header(),
     }
     rows = []
-    for row_i in range(0, len(projects), 2):
-        chunk = projects[row_i:row_i + 2]
-        fn = "projects-row-%d.svg" % (row_i // 2 + 1)
-        files["assets/" + fn] = build_projects_row(list(enumerate(chunk, start=row_i)))
-        rows.append((fn, chunk, CARD_W * len(chunk) + CARD_GAP * (len(chunk) - 1)))
+    if projects:
+        files["assets/projects-header.svg"] = build_projects_header()
+        for row_i in range(0, len(projects), 2):
+            chunk = projects[row_i:row_i + 2]
+            fn = "projects-row-%d.svg" % (row_i // 2 + 1)
+            files["assets/" + fn] = build_projects_row(list(enumerate(chunk, start=row_i)))
+            rows.append((fn, chunk, CARD_W * len(chunk) + CARD_GAP * (len(chunk) - 1)))
+    else:
+        for old in ASSETS.glob("projects-*.svg"):
+            old.unlink()
     buttons = social_buttons()
     social_cards, social_w = build_socials(buttons)
     for i, svg in enumerate(social_cards):
@@ -78,9 +79,10 @@ def main():
           '  ' + img("hero.svg", "portrait and name made of contribution squares", 900),
           '</div>', '']
     for fn, alt in (("about.svg", "about — git log --graph"), ("stack.svg", "stack"),
-                    ("stats-langs.svg", "stats and languages"), ("streak.svg", "contributions and streak"),
-                    ("projects-header.svg", "projects — gh repo list --pinned")):
+                    ("stats-langs.svg", "stats and languages"), ("streak.svg", "contributions and streak")):
         md += ['<div align="center">', '  ' + img(fn, alt, 900), '</div>', '']
+    if projects:
+        md += ['<div align="center">', '  ' + img("projects-header.svg", "projects — gh repo list --pinned", 900), '</div>', '']
     for fn, chunk, w in rows:
         alt = "projects: " + ", ".join(p["name"] for p in chunk)
         md += ['<div align="center">', '  ' + img(fn, alt, w), '</div>', '']

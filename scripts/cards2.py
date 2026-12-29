@@ -45,6 +45,10 @@ def build_stats_langs(d):
     lx = 480
     out.append(sec_head(lx, 42, "languages"))
     langs = lang_data(d.get("langs"), repos)
+    if not langs:
+        out.append(txt(lx, 130, "No published repositories yet", 12.5, FAINT, cls="up", st="animation-delay:.12s"))
+        out.append("</svg>")
+        return "".join(out)
     COLS, ROWS = 12, 6
     TOTAL = COLS * ROWS
     used, cc = 0, []

@@ -1,7 +1,17 @@
 from cards import *
-def lang_data(repos):
-    colors = ["#ff2a33", "#e8e8e8", "#ff8a8f", "#c51722", "#5c5c63", "#9a9aa2"]
-    return [{"name": n, "pct": p, "color": colors[i % len(colors)]} for i, (n, p) in enumerate(LANGUAGES)]
+def lang_data(langs, repos=None):
+    colors = ["#ff2a33", "#e8e8e8", "#ff8a8f", "#c51722", "#5c5c63", "#9a9aa2", "#ff5c64", "#b3b3b9"]
+    items = [(k, v) for k, v in (langs or {}).items() if v and v > 0]
+    if not items and repos:
+        cnt = {}
+        for r in repos:
+            l = r.get("language")
+            if l:
+                cnt[l] = cnt.get(l, 0) + 1
+        items = list(cnt.items())
+    total = sum(v for _, v in items) or 1
+    items.sort(key=lambda kv: (-kv[1], kv[0]))
+    return [{"name": n, "pct": round(v / total * 100.0, 1), "color": colors[i % len(colors)]} for i, (n, v) in enumerate(items)]
 
 
 def build_stats_langs(d):
@@ -34,7 +44,7 @@ def build_stats_langs(d):
         out.append(txt(cx, 280, label, 10.5, "#a8a8ae", anchor="middle", cls="up", st="animation-delay:.28s"))
     lx = 480
     out.append(sec_head(lx, 42, "languages"))
-    langs = lang_data(repos)
+    langs = lang_data(d.get("langs"), repos)
     COLS, ROWS = 12, 6
     TOTAL = COLS * ROWS
     used, cc = 0, []
@@ -57,8 +67,9 @@ def build_stats_langs(d):
             out.append('<rect x="%d" y="%d" width="12" height="12" rx="1" fill="%s" class="p d%d"/>' % (mx + col * 15, my + row * 15, langs[li]["color"], bucket(0.04 + idx * 0.012)))
             idx += 1
     lx2 = mx + COLS * 15 + 14
+    step = 22 if len(langs) <= 7 else max(14, 176 // max(1, len(langs) - 1))
     for i, l in enumerate(langs):
-        y = my + 16 + i * 22
+        y = my + 16 + i * step
         out.append('<g class="fade" style="animation-delay:%.2fs"><rect x="%d" y="%d" width="8" height="8" rx="1" fill="%s"/>%s%s</g>' % (0.12 + i * 0.06, lx2, y - 8, l["color"], txt(lx2 + 16, y, l["name"], 11.5, "#e4e4e8"), txt(W - 30, y, "%.1f%%" % l["pct"], 11, FAINT, anchor="end")))
     out.append("</svg>")
     return "".join(out)
@@ -212,7 +223,7 @@ def build_footer(d):
     out.append(txt(49, 33, "git push", 15, "#f4f4f6", 700))
     out.append(txt(49 + len("git push") * 9 + 9, 33, "origin main", 15, "#d2d2d7", 700))
     out.append(txt(30, 58, "Writing objects: 100%% (%s/%s), done." % ("{:,}".format(total), "{:,}".format(total)), 12.5, "#c6c6cb", cls="up", st="animation-delay:.08s"))
-    out.append(txt(W - 30, 58, "Everything up-to-date", 11.5, RED, anchor="end", cls="up", st="animation-delay:.16s"))
+    out.append(txt(W - 30, 58, "Everything up-to-date", 11.5, RED, anchor="end", cls="up", st="animation-delay:.08s"))
     n = 44
     sw, gap = 12, 6
     x0 = 30

@@ -19,18 +19,6 @@
 </div>
 
 <div align="center">
-  <img src="assets/projects-header.svg" alt="projects — gh repo list --pinned" width="900" loading="lazy" />
-</div>
-
-<div align="center">
-  <img src="assets/projects-row-1.svg" alt="projects: mari-birthday, National-training-programme-V2" width="832" loading="lazy" />
-</div>
-
-<div align="center">
-  <img src="assets/projects-row-2.svg" alt="projects: Eid-al-Adha-V1, National-training-programme-V1" width="832" loading="lazy" />
-</div>
-
-<div align="center">
   <a href="https://instagram.com/neev_builds"><img src="assets/social-1.svg" alt="Instagram" width="210" loading="lazy" /></a>&nbsp;&nbsp;<a href="https://github.com/am1938213"><img src="assets/social-2.svg" alt="GitHub" width="210" loading="lazy" /></a>&nbsp;&nbsp;<a href="https://linkedin.com/in/neevbuilds"><img src="assets/social-3.svg" alt="LinkedIn" width="210" loading="lazy" /></a>&nbsp;&nbsp;<a href="mailto:hello@neevbuilds.com"><img src="assets/social-4.svg" alt="Email" width="210" loading="lazy" /></a>
 </div>
 

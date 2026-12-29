@@ -200,6 +200,13 @@ def get_data():
         commits_total = 0
     contrib = json.loads(fetch(CA + "/" + U + "?y=last").decode("utf-8"))
     avatar = fetch(u["avatar_url"] + ("&" if "?" in u["avatar_url"] else "?") + "s=160")
+    langs = {}
+    for r in repos:
+        try:
+            for k, v in api(API + "/repos/%s/%s/languages" % (U, r["name"])).items():
+                langs[k] = langs.get(k, 0) + int(v)
+        except Exception:
+            continue
     commits = []
     for ev in events or []:
         if ev.get("type") != "PushEvent":
@@ -215,7 +222,7 @@ def get_data():
                     break
             except Exception:
                 continue
-    return {"user": u, "repos": repos, "commits": commits[:6], "commits_total": commits_total, "prs": prs, "issues": issues, "contrib": contrib, "avatar": avatar}
+    return {"user": u, "repos": repos, "commits": commits[:6], "commits_total": commits_total, "prs": prs, "issues": issues, "contrib": contrib, "avatar": avatar, "langs": langs}
 
 
 def rel_date(iso):

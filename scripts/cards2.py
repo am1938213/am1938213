@@ -1,22 +1,7 @@
 from cards import *
 def lang_data(repos):
-    counts = {}
-    for r in repos:
-        if r.get("language"):
-            counts[r["language"]] = counts.get(r["language"], 0) + 1
-    langs = sorted(counts, key=lambda k: -counts[k])
-    colors = ["#ff2a33", "#e8e8e8", "#ff8a8f", "#c51722", "#5c5c63"]
-    data = []
-    if langs:
-        tot = sum(counts.values())
-        top = langs[:5]
-        acc = 0.0
-        for i, ln in enumerate(top):
-            pct = round(100.0 - acc, 1) if i == len(top) - 1 else round(counts[ln] / tot * 100.0, 1)
-            pct = max(0.1, pct)
-            acc = round(acc + pct, 1)
-            data.append({"name": ln, "pct": pct, "color": colors[i]})
-    return data or [{"name": "Code", "pct": 100.0, "color": colors[0]}]
+    colors = ["#ff2a33", "#e8e8e8", "#ff8a8f", "#c51722", "#5c5c63", "#9a9aa2"]
+    return [{"name": n, "pct": p, "color": colors[i % len(colors)]} for i, (n, p) in enumerate(LANGUAGES)]
 
 
 def build_stats_langs(d):

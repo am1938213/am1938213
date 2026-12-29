@@ -34,9 +34,10 @@ DEV = {
     "PowerShell": ("powershell/powershell-original", "PS"),
 }
 # Stack and languages taken from https://ayham-portfolio.pages.dev/ ("stack I ship with")
-DEMO = ["Python", "JavaScript", "Java", "Dart", "HTML", "CSS", "Flutter", "Node.js", "SQL", "REST", "React", "Next.js", "Three.js", "Claude", "ChatGPT", "Gemini", "n8n", "Git", "Docker", "Vercel", "Figma"]
-DEMO_SLUG = {"Flutter": "flutter/flutter-original", "Node.js": "nodejs/nodejs-original", "SQL": "mysql/mysql-original", "React": "react/react-original", "Next.js": "nextjs/nextjs-original", "Three.js": "threejs/threejs-original", "n8n": "n8n/n8n-original", "Docker": "docker/docker-original", "Figma": "figma/figma-original", "Git": "git/git-original", "Vercel": "vercel/vercel-original"}
-DEMO_FB = {"Flutter": "Fl", "Node.js": "No", "SQL": "SQL", "REST": "RE", "React": "Re", "Next.js": "Nx", "Three.js": "3j", "Claude": "Cl", "ChatGPT": "GP", "Gemini": "GM", "n8n": "n8", "Docker": "Do", "Figma": "Fi", "Git": "Gi", "Vercel": "Vc"}
+DEMO = ["Python", "JavaScript", "Java", "Dart", "HTML", "CSS", "Flutter", "Node.js", "SQL", "React", "Next.js", "Three.js", "AI Tools", "Claude", "ChatGPT", "Gemini", "n8n", "Git", "Docker", "Vercel", "Figma"]
+DEMO_SLUG = {"Flutter": "flutter/flutter-original", "Node.js": "nodejs/nodejs-original", "SQL": "mysql/mysql-original", "React": "react/react-original", "Next.js": "nextjs/nextjs-original", "Three.js": "threejs/threejs-original", "Claude": "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@latest/icons/claude-color.svg", "ChatGPT": "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@latest/icons/openai.svg", "Gemini": "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@latest/icons/gemini-color.svg", "n8n": "n8n/n8n-original", "Docker": "docker/docker-original", "Figma": "figma/figma-original", "Git": "git/git-original", "Vercel": "vercel/vercel-original"}
+DEMO_SVG = {"AI Tools": '<path fill="#ff5c64" d="M10.5 2.2l2.1 6.2 6.2 2.1-6.2 2.1-2.1 6.2-2.1-6.2-6.2-2.1 6.2-2.1z"/><path fill="#ff2a33" d="M19.2 1.8l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z"/>'}
+DEMO_FB = {"Flutter": "Fl", "Node.js": "No", "SQL": "SQL", "AI Tools": "AI", "React": "Re", "Next.js": "Nx", "Three.js": "3j", "Claude": "Cl", "ChatGPT": "GP", "Gemini": "GM", "n8n": "n8", "Docker": "Do", "Figma": "Fi", "Git": "Gi", "Vercel": "Vc"}
 LANGUAGES = [("Python", 24.0), ("JavaScript", 22.0), ("HTML", 16.0), ("CSS", 14.0), ("Java", 12.0), ("Dart", 12.0)]
 
 
@@ -411,18 +412,32 @@ def build_about(d):
 
 def devicon(slug, prefix):
     try:
-        raw = fetch("https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/" + slug + ".svg").decode("utf-8")
+        url = slug if slug.startswith("http") else "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/" + slug + ".svg"
+        raw = fetch(url).decode("utf-8")
     except Exception:
         return None, "0 0 128 128"
     vb = re.search(r'viewBox="([^"]+)"', raw)
     vb = vb.group(1) if vb else "0 0 128 128"
     raw = re.sub(r"<\?xml[^>]*\?>", "", raw)
     raw = re.sub(r"<!--.*?-->", "", raw, flags=re.S)
+    raw = re.sub(r"<title>.*?</title>", "", raw, flags=re.S)
+    root = re.search(r"<svg([^>]*)>", raw)
+    root = root.group(1) if root else ""
     m = re.search(r"<svg[^>]*>(.*)</svg>", raw, flags=re.S)
     inner = m.group(1) if m else raw
     inner = re.sub(r'id="([^"]+)"', lambda mm: 'id="%s%s"' % (prefix, mm.group(1)), inner)
     inner = re.sub(r'url\(#([^)]+)\)', lambda mm: "url(#%s%s)" % (prefix, mm.group(1)), inner)
     inner = re.sub(r'href="#([^"]+)"', lambda mm: 'href="#%s%s"' % (prefix, mm.group(1)), inner)
+    attrs = ""
+    if "currentColor" in raw:
+        inner = inner.replace("currentColor", "#e8e8ec")
+        if "currentColor" in root:
+            attrs += ' fill="#e8e8ec"'
+    fr = re.search(r'fill-rule="([^"]+)"', root)
+    if fr:
+        attrs += ' fill-rule="%s"' % fr.group(1)
+    if attrs:
+        inner = "<g%s>%s</g>" % (attrs, inner)
     return inner, vb
 
 
@@ -432,7 +447,7 @@ def stack_tiles(repos):
         dv = DEV.get(nm)
         slug = dv[0] if dv else DEMO_SLUG.get(nm, "")
         fb = dv[1] if dv else DEMO_FB.get(nm, nm[:2].upper())
-        tiles.append({"n": nm, "s": slug, "fb": fb, "inv": nm in ("Next.js", "Vercel")})
+        tiles.append({"n": nm, "s": slug, "fb": fb, "svg": DEMO_SVG.get(nm, ""), "inv": nm in ("Next.js", "Vercel")})
     return tiles
 
 
@@ -452,7 +467,9 @@ def build_stack(d):
         cx = x + tw / 2
         g = ['<g class="t" style="animation-delay:%.2fs">' % (0.1 + i * 0.035)]
         inner, vb = (None, "0 0 128 128")
-        if t["s"]:
+        if t.get("svg"):
+            inner, vb = t["svg"], "0 0 24 24"
+        elif t["s"]:
             inner, vb = devicon(t["s"], "i%d-" % i)
         if inner:
             inv = ' class="inv"' if t.get("inv") else ""

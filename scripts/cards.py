@@ -33,9 +33,11 @@ DEV = {
     "Dockerfile": ("docker/docker-original", "Do"), "Jupyter Notebook": ("jupyter/jupyter-original", "Jp"),
     "PowerShell": ("powershell/powershell-original", "PS"),
 }
-DEMO = ["JavaScript", "TypeScript", "React", "Next.js", "Node.js", "Python", "GSAP", "Three.js", "Vite", "Tailwind", "Postgres", "Docker", "Figma", "Git", "Vercel", "HTML"]
-DEMO_SLUG = {"React": "react/react-original", "Next.js": "nextjs/nextjs-original", "Node.js": "nodejs/nodejs-original", "Docker": "docker/docker-original", "GSAP": "greensock/greensock-original", "Three.js": "threejs/threejs-original", "Vite": "vitejs/vite-original", "Tailwind": "tailwindcss/tailwindcss-original", "Postgres": "postgresql/postgresql-original", "Figma": "figma/figma-original", "Git": "git/git-original", "Vercel": "vercel/vercel-original"}
-DEMO_FB = {"React": "Re", "Next.js": "Nx", "Node.js": "No", "GSAP": "GS", "Three.js": "3j", "Vite": "Vi", "Tailwind": "Tw", "Postgres": "Pg", "Figma": "Fi", "Git": "Gi", "Vercel": "Vc"}
+# Stack and languages taken from https://ayham-portfolio.pages.dev/ ("stack I ship with")
+DEMO = ["Python", "JavaScript", "Java", "Dart", "HTML", "CSS", "Flutter", "Node.js", "SQL", "REST", "React", "Next.js", "Three.js", "Claude", "ChatGPT", "Gemini", "n8n", "Git", "Docker", "Vercel", "Figma"]
+DEMO_SLUG = {"Flutter": "flutter/flutter-original", "Node.js": "nodejs/nodejs-original", "SQL": "mysql/mysql-original", "React": "react/react-original", "Next.js": "nextjs/nextjs-original", "Three.js": "threejs/threejs-original", "n8n": "n8n/n8n-original", "Docker": "docker/docker-original", "Figma": "figma/figma-original", "Git": "git/git-original", "Vercel": "vercel/vercel-original"}
+DEMO_FB = {"Flutter": "Fl", "Node.js": "No", "SQL": "SQL", "REST": "RE", "React": "Re", "Next.js": "Nx", "Three.js": "3j", "Claude": "Cl", "ChatGPT": "GP", "Gemini": "GM", "n8n": "n8", "Docker": "Do", "Figma": "Fi", "Git": "Gi", "Vercel": "Vc"}
+LANGUAGES = [("Python", 24.0), ("JavaScript", 22.0), ("HTML", 16.0), ("CSS", 14.0), ("Java", 12.0), ("Dart", 12.0)]
 
 
 def esc(s):
@@ -180,7 +182,7 @@ def bucket(t):
 
 def get_data():
     u = api(API + "/users/" + U)
-    repos = [r for r in api(API + "/users/" + U + "/repos?per_page=100&sort=pushed&type=owner") if not r.get("fork")]
+    repos = [r for r in api(API + "/users/" + U + "/repos?per_page=100&sort=pushed&type=owner") if not r.get("fork") and r.get("name", "").lower() != U.lower()]
     try:
         events = api(API + "/users/" + U + "/events/public?per_page=100")
     except Exception:
@@ -431,7 +433,7 @@ def stack_tiles(repos):
         slug = dv[0] if dv else DEMO_SLUG.get(nm, "")
         fb = dv[1] if dv else DEMO_FB.get(nm, nm[:2].upper())
         tiles.append({"n": nm, "s": slug, "fb": fb, "inv": nm in ("Next.js", "Vercel")})
-    return tiles[:16]
+    return tiles
 
 
 def build_stack(d):
@@ -441,7 +443,7 @@ def build_stack(d):
     top0, th = 78, 92
     H = top0 + rows * th + (rows - 1) * 12 + 26
     out = [svg_open(W, H, "stack"), style(), panel(W, H)]
-    out.append(sec_head(30, 42, "stack", "ls ~/stack | wc -l 16"))
+    out.append(sec_head(30, 42, "stack", "ls ~/stack | wc -l %d" % len(tiles)))
     tw = (W - 60 - 7 * 12) / 8.0
     for i, t in enumerate(tiles):
         col, row = i % 8, i // 8

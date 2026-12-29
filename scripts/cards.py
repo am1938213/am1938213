@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 U = "am1938213"
 ROLE = "Full stack developer who builds cinematic portfolio sites"
-LOCATION = "Bengaluru, India"
+LOCATION = "Jordan"
 PINNED = ["mari-birthday", "National-training-programme-V2", "Eid-al-Adha-V1", "National-training-programme-V1"]
 SOCIALS = {"instagram": "https://instagram.com/neev_builds", "linkedin": "https://linkedin.com/in/neevbuilds", "email": "hello@neevbuilds.com"}
 ROOT = Path(__file__).resolve().parent.parent
